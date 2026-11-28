@@ -1,12 +1,12 @@
-# Rules narration
+# Rules narration · elevenlabs.io
 
-The spoken script and captions use the same `ex.s1` through `ex.s10` strings from the English, Hungarian, and Korean catalogs under `src/shared/i18n`. The walkthrough presents each caption separately and the rules dialog also shows the full text.
+The English recordings use the `ex.s1` through `ex.s10` strings from `src/shared/i18n/en.json`. The walkthrough presents captions in the selected language. The rules dialog also shows the full text.
 
-| Scenes | Local preview asset | Voice and generator | Generated |
+| Scenes | Asset path | Voice and generator | Status |
 | --- | --- | --- | --- |
-| `ex.s1`–`ex.s10` | `local-preview/rules/en/s1.wav`–`s10.wav` | Microsoft Zira Desktop using Windows System.Speech/SAPI at 11,025 Hz, 16-bit mono | 2026-11-28 |
+| `ex.s1`–`ex.s10` | `src/client/narration/en/s1.mp3`–`s10.mp3` | ElevenLabs Creative Studio, Don, Eleven v4 | Generated 2026-11-28. Transcripts match all ten captions. Largest clip is 91 KB. |
 
-English preview clips range from 46 KB to 138 KB. They stay in the local preview pending redistribution review. Hungarian and Korean currently have a captioned walkthrough. A published video and licensed narration for all languages are pending.
+The project owner confirmed these clips were generated on the ElevenLabs free plan and Time Budget is noncommercial. The recordings are provided for noncommercial use. The narration title in the site footer and each MP3's title include the required `elevenlabs.io` attribution. [ElevenLabs publication terms](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)
 
 ## English script
 

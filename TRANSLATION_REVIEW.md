@@ -30,6 +30,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | close | Close | Bezárás |
 | repo | GitHub repository | GitHub-tároló |
 | version | Version {version} | {version} verzió |
+| codedBy | This site was coded by Sol 6.2 | Ezt a webhelyet a Sol 6.2 programozta |
 | room | Room {code} | {code} szoba |
 | lobby | Lobby | Váró |
 | waiting | Waiting for the host to start. | A házigazda indítja a játékot. |
@@ -88,6 +89,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | muteRules | Mute rules narration | A narráció némítása |
 | unmuteRules | Unmute rules narration | A narráció némításának feloldása |
 | rulesVolume | Rules narration volume | A narráció hangereje |
+| rulesNarrationTitle | Rules narration · elevenlabs.io | A játékszabályok angol narrációja · elevenlabs.io |
 | source | Inspired by the time auction in The Devil’s Plan: Death Room. | A The Devil’s Plan: Death Room című műsor időaukciója ihlette. |
 | notice | You can return to your seat from this browser. | Ebből a böngészőből visszatérhetsz a helyedre. |
 | enterRoom | Enter room | Belépés a szobába |

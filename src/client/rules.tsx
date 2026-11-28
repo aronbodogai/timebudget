@@ -162,11 +162,26 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
   const playLabel = t(playing ? 'pause' : ended ? 'restart' : 'video');
   const soundLabel = t(silenced ? 'unmuteRules' : 'muteRules');
   const volumeLabel = t('rulesVolume');
+  const caption = <p className="rules-caption">{t(captions[scene] ?? captions[0])}</p>;
+  const controls = <div className="playback-controls">
+    <button type="button" className="icon-button playback-button" onClick={toggle}>
+      <span aria-hidden="true">{playing ? 'Ⅱ' : ended ? '↻' : '▶'}</span>{playLabel}
+    </button>
+    {firstClip && <>
+      <button type="button" className="icon-button" aria-label={soundLabel} title={soundLabel}
+        onClick={() => { if (volume === 0) changeVolume(100); else setMuted(!muted); }}>
+        <span aria-hidden="true">{silenced ? '🔇' : '🔊'}</span>
+      </button>
+      <input type="range" min="0" max="100" step="1" value={silenced ? 0 : volume} aria-label={volumeLabel} title={volumeLabel}
+        onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)} />
+    </>}
+  </div>;
   return <div className={instrument ? 'hero-instrument' : 'lesson'} lang={language}>
     {firstClip && <audio ref={audio} src={firstClip} preload="auto" />}
     {instrument ? <>
       <div className="instrument-grid" aria-hidden="true" />
       <div className="instrument-top"><span>{t('demo')}</span></div>
+      {controls}
       <div className="instrument-center" aria-hidden="true">
         <div className="dial-orbit dial-orbit-outer" /><div className="dial-orbit dial-orbit-inner" />
         <div className="dial-marks" /><div className="dial-arc" /><div className="dial-axis" />
@@ -175,20 +190,11 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
       <div className="instrument-foot" aria-hidden="true"><div className="round-track" style={{ '--count': rules.rounds } as CSSProperties}>
         {Array.from({ length: rules.rounds }, (_, index) => <i key={index} className={index === 0 ? 'current' : ''} />)}
       </div><div><span>01</span><span>19</span></div></div>
-    </> : <div className="lesson-art" aria-hidden="true">{artwork[scene]}</div>}
-    <p className="rules-caption">{t(captions[scene] ?? captions[0])}</p>
-    <div className="playback-controls">
-      <button type="button" className="icon-button" aria-label={playLabel} title={playLabel} onClick={toggle}>
-        <span aria-hidden="true">{playing ? 'Ⅱ' : ended ? '↻' : '▶'}</span>
-      </button>
-      {firstClip && <>
-        <button type="button" className="icon-button" aria-label={soundLabel} title={soundLabel}
-          onClick={() => { if (volume === 0) changeVolume(100); else setMuted(!muted); }}>
-          <span aria-hidden="true">{silenced ? '🔇' : '🔊'}</span>
-        </button>
-        <input type="range" min="0" max="100" step="1" value={silenced ? 0 : volume} aria-label={volumeLabel} title={volumeLabel}
-          onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)} />
-      </>}
-    </div>
+      {caption}
+    </> : <>
+      <div className="lesson-art" aria-hidden="true">{artwork[scene]}</div>
+      {caption}
+      {controls}
+    </>}
   </div>;
 }

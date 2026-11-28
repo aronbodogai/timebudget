@@ -10,7 +10,9 @@
 - Give each room a SQLite-backed Durable Object. Store hashed credentials, a snapshot, action records, and deadlines. Use a private projection for WebSockets and MCP. Use separate Durable Objects to apply exact rolling request limits by IP or authenticated agent.
 - Use the workspace's local review workflow and a public GitHub repository. Protect `main` with pull requests and the `quality` check. Deploy to the configured Cloudflare custom domain from `main` after review and production configuration.
 - Keep the imported general NFR targets. Translate stock prices, boards and trading tests into the auction’s round, seat and bid checks. Keep the imported hosted MCP and login requirements.
+- Bundle the English narration from ElevenLabs Creative Studio using Don and Eleven v4. The project is noncommercial and the recordings use the free plan, so include `elevenlabs.io` in the narration titles in the footer and clip metadata. Play the bundled audio locally.
 - Require English and Hungarian for localization acceptance. Keep Korean available as an optional locale.
 - Bundle English and Hungarian captioned rules videos generated from the same catalogs as the written rules. Load them when a player opens and plays the video.
 - Use the landing-page Time Bank and rules dialog to play the same walkthrough. Offer mute and a saved volume setting wherever a local narration track is available.
+- Put the Time Bank playback controls above the dial. Show the Play, Pause, or Restart label next to its icon.
 - Use Cloudflare Workers Builds for production pushes to `main`. GitHub Actions runs the required quality checks before pull requests can merge.
