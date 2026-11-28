@@ -32,4 +32,4 @@ Cloudflare Workers Builds deploys `timebudget.aroncreates.com` on every push to 
 
 Configure a self-hosted Cloudflare Access app with Managed OAuth on `timebudget.aroncreates.com/mcp`. Set the team URL and audience to that application’s values. Browser play remains open to guests. Verify an unauthorized MCP call gets 401 and an authorized client can create, join, read, wait, and bid before opening the site to players. [Managed OAuth documentation](https://developers.cloudflare.com/changelog/post/2026-03-20-managed-oauth/)
 
-GitHub Actions runs the required `quality` check on pull requests and on `main`. Present local UI changes and obtain review before merging. Production deploys from `main`, and Cloudflare branch previews are disabled.
+GitHub Actions runs the required `quality` check on pull requests and on `main`. Present local UI changes before release. Pull requests merge automatically after required checks pass unless the owner asks to hold the release. Cloudflare deploys from `main`. Verify the live deployment after merge. Cloudflare branch previews are disabled.

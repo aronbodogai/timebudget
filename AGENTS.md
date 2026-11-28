@@ -4,9 +4,9 @@ When user request requires major work, ask for confirmation.
 Prefer built-in soltuins. When minor change to the requirement would allow for easier implementation, ask the user.
 
 ## Workflow
-- `main` is protected: work on a branch, open a pull request. CI (`.github/workflows/ci.yml`: typecheck, tests, build, e2e, trufflehog) must pass; merging deploys.
+- Work on a branch and open a pull request to protected `main`. Enable GitHub auto-merge while the required CI checks are pending. If they have already passed, merge the pull request. Cloudflare deploys from `main`. Verify the deployment on the live site. Honor any request to hold a release.
 - No commit signing (`commit.gpgsign=false`).
-- Use the local Dev environment. Present UI changes before deploying to public.
+- Use the local Dev environment. Present UI changes before deploying them.
 - Local checks: `npm run typecheck`, `npm test`, `npm run test:e2e`. Dev server: `npm run dev` (5173); restart it if the worker keeps a failed import after file moves.
 
 ## Rules of the code
