@@ -1,0 +1,128 @@
+# Translation review
+
+Hungarian strings are pending native-speaker review. Each Hungarian rules caption should convey the same rule as the English caption.
+
+| Key | English | Hungarian |
+| --- | --- | --- |
+| app | Time Budget | Time Budget |
+| tagline | A game of timing and nerve. | Az időzítés és a bátorság játéka. |
+| eyebrow | LIVE MULTIPLAYER AUCTION | ÉLŐ TÖBBJÁTÉKOS AUKCIÓ |
+| headline | How long will you hold? | Meddig tartod nyomva? |
+| intro | You have ten minutes and nineteen rounds. Hold longer than everyone else to win the round. Spend wisely. | Tíz perced van tizenkilenc fordulóra. Aki a legtovább tartja nyomva, megnyeri a fordulót. Oszd be az idődet. |
+| roundsLabel | Rounds | Forduló |
+| bankLabel | Starting bank | Kezdő időkeret |
+| playersLabel | Players | Játékos |
+| create | Create a room | Szoba létrehozása |
+| join | Join a room | Csatlakozás |
+| name | Display name | Megjelenített név |
+| nameHint | Your name | A neved |
+| code | Room code | Szobakód |
+| joinAction | Join room | Csatlakozás a szobához |
+| createAction | Create room | Szoba létrehozása |
+| watch | Spectate | Néző |
+| play | Play | Játékos |
+| tv | TV display | TV-kijelző |
+| tvCode | TV pairing code | TV párosítási kódja |
+| language | Language | Nyelv |
+| dark | Use dark theme | Sötét téma bekapcsolása |
+| light | Use light theme | Világos téma bekapcsolása |
+| help | How to play | Szabályok |
+| close | Close | Bezárás |
+| repo | GitHub repository | GitHub-tároló |
+| version | Version {version} | {version} verzió |
+| room | Room {code} | {code} szoba |
+| lobby | Lobby | Váró |
+| waiting | Waiting for the host to start. | A házigazda indítja a játékot. |
+| invite | Invite players | Játékosok meghívása |
+| copy | Copy invite link | Meghívólink másolása |
+| copied | Invite link copied. | A meghívólink a vágólapra került. |
+| qr | QR code to join room {code} | QR-kód a(z) {code} szobához |
+| pairing | Pair a TV | TV párosítása |
+| pairingHint | Choose TV display on that device and enter this pairing code. | A másik eszközön válaszd a TV-kijelzőt, majd írd be ezt a párosítási kódot. |
+| pairingExpired | The pairing code is valid for ten minutes. | A párosítási kód tíz percig érvényes. |
+| addBot | Add bot | Bot hozzáadása |
+| botName | Bot {number} | {number}. bot |
+| agents | Allow agent players | MI-ügynökök engedélyezése |
+| agent | Agent | MI-ügynök |
+| bot | Bot | Bot |
+| you | You | Te |
+| start | Start game | Játék indítása |
+| needSeats | At least two players are needed to start. | A kezdéshez legalább két játékos kell. |
+| leave | Leave this screen | Kilépés erről a képernyőről |
+| resume | Resume room {code} | Visszatérés a(z) {code} szobába |
+| open | Connected | Csatlakoztatva |
+| reconnect | Reconnecting… | Újracsatlakozás… |
+| replaced | This seat is open on another tab. | Ez a hely egy másik lapon van megnyitva. |
+| retry | Reconnect | Újracsatlakozás |
+| round | Round {round} of {total} | {round}. forduló / {total} |
+| entry | Entry window | Beszállás |
+| bidding | Bidding | Licitálás |
+| result | Round result | A forduló eredménye |
+| standings | Standings | Állás |
+| bidNow | Hold to bid | Tartsd nyomva a licithez |
+| hold | Keep holding | Tartsd nyomva |
+| release | Release to stop | Engedd fel a gombot |
+| resumeBid | Release bid | Licit megállítása |
+| waitingResult | Waiting for the result | Várakozás az eredményre |
+| stay | Hold until the countdown ends to enter. | A beszálláshoz tartsd nyomva a visszaszámlálás végéig. |
+| freeExit | Release before the countdown ends to pass for free. | Ha előbb elengeded, időveszteség nélkül kimaradsz. |
+| noTime | Your time bank is empty. | Elfogyott az időkereted. |
+| bidDetails | Each bid is private. Time stops when you release. | A licitek titkosak. Ha elengeded a gombot, megáll az idő. |
+| skipped | You passed this round. | Kihagytad ezt a fordulót. |
+| bidPlaced | You bid in this round. | Licitáltál ebben a fordulóban. |
+| nextRound | Next round in {time} | Következő forduló {time} múlva |
+| winner | {name} wins the round. | {name} nyerte a fordulót. |
+| noWinner | No bid this round. | Ebben a fordulóban nem volt licit. |
+| token | Victory tokens | Győzelmi zseton |
+| tablePlayer | Player | Játékos |
+| complete | Auction complete | Az aukció véget ért |
+| piece | Earns 1 Piece | 1 játékelemet nyer |
+| eliminated | Eliminated | Kiesett |
+| timeLeft | Time left | Hátralévő idő |
+| replay | Download replay | Visszajátszás letöltése |
+| home | Back to home | Vissza a kezdőlapra |
+| video | Play rules walkthrough | A szabálybemutató lejátszása |
+| rulesFilm | Rules video | A játékszabályok videón |
+| pause | Pause rules walkthrough | A szabálybemutató szüneteltetése |
+| restart | Restart rules walkthrough | A szabálybemutató újraindítása |
+| muteRules | Mute rules narration | A narráció némítása |
+| unmuteRules | Unmute rules narration | A narráció némításának feloldása |
+| rulesVolume | Rules narration volume | A narráció hangereje |
+| source | Inspired by the time auction in The Devil’s Plan: Death Room. | A The Devil’s Plan: Death Room című műsor időaukciója ihlette. |
+| notice | You can return to your seat from this browser. | Ebből a böngészőből visszatérhetsz a helyedre. |
+| enterRoom | Enter room | Belépés a szobába |
+| joinAs | Join as | Csatlakozás mint |
+| rulesReady | I’m ready | Készen állok |
+| replaySaved | Replay downloaded. | A visszajátszás letöltve. |
+| skipLink | Skip to game | Ugrás a játékhoz |
+| demo | TIME BANK | IDŐKERET |
+| ok | Action accepted. | A művelet sikerült. |
+| errors.bad_input | Check the information and try again. | Ellenőrizd az adatokat, majd próbáld újra. |
+| errors.not_found | That room is closed or the code is incorrect. | A szoba bezárt, vagy hibás a kód. |
+| errors.forbidden | This seat can’t do that. | Erről a helyről ez a művelet nem érhető el. |
+| errors.rate_limit | Too many requests. Try again in a moment. | Túl sok kérés érkezett. Próbáld újra később. |
+| errors.viewer_full | That viewer mode is full. | Ebben a nézői módban nincs több hely. |
+| errors.pair_invalid | The TV pairing code is incorrect or expired. | A TV párosítási kódja hibás vagy lejárt. |
+| errors.room_limit | You already have three open rooms. | Már három szobád van nyitva. |
+| errors.offline | The connection dropped. Try again when you’re back online. | Megszakadt a kapcsolat. Ha helyreállt, próbáld újra. |
+| errors.internal | Something went wrong. Try again. | Hiba történt. Próbáld újra. |
+| errors.conflict | The room code was taken. Try again. | A szobakód már foglalt. Próbáld újra. |
+| errors.export_unavailable | The replay is available when the auction ends. | A visszajátszás az aukció végén érhető el. |
+| errors.unauthorized | Sign in to continue. | A folytatáshoz jelentkezz be. |
+| errors.game_started | This game has already started. | Ez a játék már elkezdődött. |
+| errors.room_full | All player seats are taken. | Minden játékoshely foglalt. |
+| errors.need_players | At least two players are needed to start. | A kezdéshez legalább két játékos kell. |
+| errors.agents_disabled | This room is closed to agent players. | A szoba nem enged be MI-ügynököket. |
+| errors.bid_closed | This bid is already closed. | Ez a licit már lezárult. |
+| errors.no_time | You’re out of time. | Elfogyott az időd. |
+| errors.stale_round | That round has ended. | Ez a forduló véget ért. |
+| ex.s1 | Welcome to Time Budget. | Üdv a Time Budget játékban! |
+| ex.s2 | You begin with ten minutes of time. | Kezdéskor tíz perc áll rendelkezésedre. |
+| ex.s3 | There are nineteen rounds in the auction. | Az aukció tizenkilenc fordulóból áll. |
+| ex.s4 | To enter a round, press and hold the bid button. | A beszálláshoz nyomd meg és tartsd nyomva a licitgombot. |
+| ex.s5 | Release during the first five seconds to pass for free. | Ha az első öt másodpercben elengeded, időveszteség nélkül kimaradsz. |
+| ex.s6 | Keep holding to begin spending time from your bank. | Ha tovább nyomod, az időkereted fogyni kezd. |
+| ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |
+| ex.s8 | The longest bid wins a victory token. Bids stay private. | A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak. |
+| ex.s9 | The most tokens earns a Piece. The fewest tokens means elimination. | A legtöbb zseton egy játékelemet ér. A legkevesebb zsetonnal kiesel. |
+| ex.s10 | Remaining time breaks ties. If that ties too, the game uses a seeded draw. | Zsetonegyenlőségnél a hátralévő idő dönt. Ha ez is egyenlő, a játék rögzített véletlenmag alapján sorsol. |

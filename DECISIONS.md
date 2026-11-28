@@ -1,0 +1,16 @@
+# Decisions
+
+## 2026-11-28
+
+- Keep the user's 19 rounds and 10-minute starting bank for production. A round begins with a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release passes for free and ends that player's entry for this round.
+- Charge and compare exact server milliseconds. Public results are announced on 2.5-second boundaries after everyone has released, when bids exist. This keeps the precise last release time out of public frames at the cost of a short result delay. The next round starts four seconds after the result.
+- Compare equal bids by remaining time, then by a seeded seat order. Use tokens, remaining time, and that same order for the final standings. The first seat receives a Piece and the last is eliminated. Empty rounds award no token.
+- Reveal exact time balances with the final standings. During play, browser and MCP views show a player their own bid status and whether they have time to bid. Exact balances and bid amounts stay on the server. Replays expose the timed inputs only after the auction and pseudonymize display names.
+- Measure holds on the Worker. A network drop leaves an accepted hold running until release or exhaustion. The client attempts to release when backgrounded and restores a stop control after reconnect. Durable Object alarms advance the auction during a disconnect.
+- Give each room a SQLite-backed Durable Object. Store hashed credentials, a snapshot, action records, and deadlines. Use a private projection for WebSockets and MCP. Use separate Durable Objects to apply exact rolling request limits by IP or authenticated agent.
+- Use the workspace's local review workflow and a public GitHub repository. Protect `main` with pull requests and the `quality` check. Deploy to the configured Cloudflare custom domain from `main` after review and production configuration.
+- Keep the imported general NFR targets. Translate stock prices, boards and trading tests into the auction’s round, seat and bid checks. Keep the imported hosted MCP and login requirements.
+- Require English and Hungarian for localization acceptance. Keep Korean available as an optional locale.
+- Bundle English and Hungarian captioned rules videos generated from the same catalogs as the written rules. Load them when a player opens and plays the video.
+- Use the landing-page Time Bank and rules dialog to play the same walkthrough. Offer mute and a saved volume setting wherever a local narration track is available.
+- Use Cloudflare Workers Builds for production pushes to `main`. GitHub Actions runs the required quality checks before pull requests can merge.

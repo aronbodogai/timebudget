@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { ServerMessage } from '../../src/shared/protocol';
+
+function track(page: Page) {
+  const frames: ServerMessage[] = [];
+  page.on('websocket', (socket) => {
+    if (!socket.url().includes('/api/rooms/')) return;
+    socket.on('framereceived', ({ payload }) => frames.push(JSON.parse(payload.toString()) as ServerMessage));
+  });
+  return frames;
+}
+
+test('keeps the Time Bank controls and round markers visible across breakpoints', async ({ page }) => {
+  await page.goto('/');
+  const bank = page.locator('.hero-instrument');
+  await expect(bank).toBeVisible();
+  for (const width of [360, 641, 806, 821, 1024]) {
+    await page.setViewportSize({ width, height: 621 });
+    expect(await bank.evaluate((panel) => {
+      const bounds = panel.getBoundingClientRect();
+      const footer = panel.querySelector('.instrument-foot')!.getBoundingClientRect();
+      const controls = panel.querySelector('.playback-controls')!.getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth && footer.bottom <= controls.top && controls.bottom <= bounds.bottom;
+    }), `Time Bank fits at ${width}px`).toBe(true);
+  }
+  await bank.getByRole('button', { name: 'Play rules walkthrough' }).click();
+  await expect(bank.getByRole('button', { name: 'Pause rules walkthrough' })).toBeVisible();
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bank.getByRole('button', { name: 'Play rules walkthrough' })).toBeVisible();
+});
+
+test('plays all nineteen rounds on phone with two guests and a TV', async ({ browser, page: host }) => {
+  const firstContext = await browser.newContext({ viewport: { width: 360, height: 820 }, hasTouch: true, locale: 'en' });
+  const secondContext = await browser.newContext({ viewport: { width: 375, height: 820 }, hasTouch: true, locale: 'ko' });
+  const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'hu' });
+  const [first, second, tv] = await Promise.all([firstContext.newPage(), secondContext.newPage(), tvContext.newPage()]);
+  const streams = [track(host), track(first), track(second), track(tv)];
+  const consoleErrors: string[] = [];
+  for (const page of [host, first, second, tv]) page.on('pageerror', (error) => consoleErrors.push(error.message));
+  try {
+    await host.goto('/');
+    if (process.env.UI_REVIEW) await host.screenshot({ path: 'test-results/timebudget-desktop.png' });
+    await host.getByLabel('Display name').fill('Alex');
+    await host.getByRole('button', { name: 'Create room' }).click();
+    await host.getByRole('button', { name: 'I’m ready' }).click();
+    const url = host.url();
+    const invite = host.getByRole('button', { name: 'Invite players' });
+    await invite.press('Enter');
+    await expect(host.getByRole('img', { name: /QR code/ })).toBeVisible();
+    await host.keyboard.press('Escape');
+    await expect(host.getByRole('dialog')).toHaveCount(0);
+    await expect(invite).toBeFocused();
+    await host.getByRole('button', { name: 'Pair a TV' }).click();
+    const pairing = host.getByRole('dialog').getByText(/^[0-9]{6}$/);
+    await expect(pairing).toBeVisible();
+    const pairCode = (await pairing.textContent())!;
+    await host.getByRole('button', { name: 'Close' }).click();
+    await Promise.all([
+      (async () => {
+        await first.goto(url);
+        await first.getByLabel('Display name').fill('Mina');
+        await first.getByRole('button', { name: 'Join room' }).click();
+        await first.getByRole('button', { name: 'I’m ready' }).click();
+      })(),
+      (async () => {
+        await second.goto(url);
+        await second.getByLabel('표시 이름').fill('Sam');
+        await second.getByRole('button', { name: '방 참가하기' }).click();
+        await second.getByRole('button', { name: 'I’m ready' }).click();
+      })(),
+      (async () => {
+        await tv.goto(url);
+        await tv.getByRole('combobox', { name: 'Csatlakozás mint' }).selectOption('tv');
+        await tv.getByLabel('TV párosítási kódja').fill(pairCode);
+        await tv.getByRole('button', { name: 'Csatlakozás a szobához' }).click();
+      })(),
+    ]);
+    await expect(tv.getByRole('heading', { name: 'Lobby' })).toBeVisible();
+    await expect(second.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(first.getByText('Mina', { exact: false })).toBeVisible();
+    expect(await first.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await host.getByRole('button', { name: 'Start game' }).click();
+    const bid = first.getByRole('button', { name: 'Hold to bid' });
+    await expect(bid).toBeEnabled();
+    await expect(bid).toHaveText('Hold to bid');
+    await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
+    const box = (await bid.boundingBox())!;
+    if (process.env.UI_REVIEW) await first.screenshot({ path: 'test-results/timebudget-phone.png' });
+    await first.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await first.mouse.down();
+    await expect(first.getByRole('button', { name: 'Release to stop' })).toBeVisible();
+    await first.mouse.up();
+    await expect(first.getByText('Mina wins the round.')).toBeVisible();
+    await second.reload();
+    await expect(second.getByText('Sam', { exact: false })).toBeVisible();
+    await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
+    await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
+    await expect(host.getByText('Earns 1 Piece')).toBeVisible();
+    await expect(host.locator('.outcomes').getByText('Mina', { exact: true })).toBeVisible();
+    const downloaded = host.waitForEvent('download');
+    await host.getByRole('button', { name: 'Download replay' }).click();
+    expect((await downloaded).suggestedFilename()).toMatch(/^timebudget-[A-Z2-9]{5}\.json$/);
+    for (const frames of streams) {
+      expect(frames.length).toBeGreaterThan(19);
+      for (const frame of frames) {
+        expect(JSON.stringify(frame)).not.toMatch(/"(?:bids|seed|revealAt|botReleaseAt|hash|principal|credentials)":/);
+        if (frame.type !== 'view') continue;
+        if (frame.view.status !== 'finished') {
+          expect(JSON.stringify(frame.view)).not.toMatch(/"(?:bank|spent)":/);
+          expect(frame.view.version).toMatch(/^\d+:(?:idle|held|out|done)?:(?:true|false)?$/);
+        }
+        if (frame.view.role === 'tv') expect(frame.view.mine).toBeNull();
+      }
+    }
+    expect(consoleErrors).toEqual([]);
+  } finally { await Promise.all([firstContext.close(), secondContext.close(), tvContext.close()]); }
+});
