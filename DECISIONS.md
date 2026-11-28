@@ -12,3 +12,4 @@
 - Keep the imported general NFR targets. Translate stock prices, boards and trading tests into the auction’s round, seat and bid checks. Keep the imported hosted MCP and login requirements.
 - Require English and Hungarian for localization acceptance. Keep Korean available as an optional locale.
 - Bundle English and Hungarian captioned rules videos generated from the same catalogs as the written rules. Load them when a player opens and plays the video.
+- Use the landing-page Time Bank and rules dialog to play the same walkthrough. Offer mute and a saved volume setting wherever a local narration track is available.

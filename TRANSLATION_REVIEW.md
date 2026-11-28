@@ -86,6 +86,9 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | rulesFilm | Rules video | A játékszabályok videón |
 | pause | Pause rules walkthrough | A szabálybemutató szüneteltetése |
 | restart | Restart rules walkthrough | A szabálybemutató újraindítása |
+| muteRules | Mute rules narration | A narráció némítása |
+| unmuteRules | Unmute rules narration | A narráció némításának feloldása |
+| rulesVolume | Rules narration volume | A narráció hangereje |
 | source | Inspired by the time auction in The Devil’s Plan: Death Room. | A The Devil’s Plan: Death Room című műsor időaukciója ihlette. |
 | notice | You can return to your seat from this browser. | Ebből a böngészőből visszatérhetsz a helyedre. |
 | enterRoom | Enter room | Belépés a szobába |

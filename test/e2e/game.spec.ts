@@ -10,6 +10,27 @@ function track(page: Page) {
   return frames;
 }
 
+test('keeps the Time Bank controls and round markers visible across breakpoints', async ({ page }) => {
+  await page.goto('/');
+  const bank = page.locator('.hero-instrument');
+  await expect(bank).toBeVisible();
+  for (const width of [360, 641, 806, 821, 1024]) {
+    await page.setViewportSize({ width, height: 621 });
+    expect(await bank.evaluate((panel) => {
+      const bounds = panel.getBoundingClientRect();
+      const footer = panel.querySelector('.instrument-foot')!.getBoundingClientRect();
+      const controls = panel.querySelector('.playback-controls')!.getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth && footer.bottom <= controls.top && controls.bottom <= bounds.bottom;
+    }), `Time Bank fits at ${width}px`).toBe(true);
+  }
+  await bank.getByRole('button', { name: 'Play rules walkthrough' }).click();
+  await expect(bank.getByRole('button', { name: 'Pause rules walkthrough' })).toBeVisible();
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bank.getByRole('button', { name: 'Play rules walkthrough' })).toBeVisible();
+});
+
 test('plays all nineteen rounds on phone with two guests and a TV', async ({ browser, page: host }) => {
   const firstContext = await browser.newContext({ viewport: { width: 360, height: 820 }, hasTouch: true, locale: 'en' });
   const secondContext = await browser.newContext({ viewport: { width: 375, height: 820 }, hasTouch: true, locale: 'ko' });

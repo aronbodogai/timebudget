@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { languages, rules, type Language } from '../shared/game';
+import { languages, type Language } from '../shared/game';
 import { languageNames, translator, type Translate } from '../shared/i18n';
 import { roomCode, type ErrorCode, type Session } from '../shared/protocol';
 import { RoomScreen } from './room-screen';
-import { RulesDialog } from './rules';
+import { RulesDialog, RulesWalkthrough } from './rules';
 import pkg from '../../package.json';
 
 const repo = 'https://github.com/aronbodogai/timebudget';
@@ -100,15 +100,15 @@ export function App() {
       </div>
     </header>
     {session ? <RoomScreen key={session.code} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
-      : <Home key={invited} t={t} language={language} invited={invited} last={last} onEnter={enter} onError={setIssue} />}
+      : <Home key={invited} t={t} language={language} invited={invited} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
     <footer className="site-footer"><a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a><span>{t('version', { version: pkg.version })}</span></footer>
     {help && <RulesDialog t={t} language={locale} gate={false} close={() => setHelp(false)} />}
     {issue && <div className="toast" role="alert"><span>{t(`errors.${issue}`)}</span><button className="icon-button" aria-label={t('close')} onClick={() => setIssue(null)}>×</button></div>}
   </div>;
 }
 
-function Home({ t, language, invited, last, onEnter, onError }: {
-  t: Translate; language: Language; invited: string; last: string; onEnter: (session: Session) => void; onError: (code: ErrorCode) => void;
+function Home({ t, language, invited, last, walkthroughPaused, onEnter, onError }: {
+  t: Translate; language: Language; invited: string; last: string; walkthroughPaused: boolean; onEnter: (session: Session) => void; onError: (code: ErrorCode) => void;
 }) {
   const [mode, setMode] = useState<'create' | 'join'>(invited ? 'join' : 'create');
   const [name, setName] = useState(() => read('name') ?? '');
@@ -167,17 +167,6 @@ function Home({ t, language, invited, last, onEnter, onError }: {
       </div>
       {oldToken && <button className="text-button resume" onClick={() => onEnter({ code: last, token: oldToken })}>{t('resume', { code: last })}</button>}
     </section>
-    <div className="hero-instrument" aria-hidden="true">
-      <div className="instrument-grid" />
-      <div className="instrument-top"><span>{t('demo')}</span></div>
-      <div className="instrument-center">
-        <div className="dial-orbit dial-orbit-outer" /><div className="dial-orbit dial-orbit-inner" />
-        <div className="dial-marks" /><div className="dial-arc" /><div className="dial-axis" />
-        <div className="dial-core"><span>{t('bankLabel')}</span><b>10:00</b><i /></div>
-      </div>
-      <div className="instrument-foot"><div className="round-track" style={{ '--count': rules.rounds } as React.CSSProperties}>
-        {Array.from({ length: rules.rounds }, (_, index) => <i key={index} className={index === 0 ? 'current' : ''} />)}
-      </div><div><span>01</span><span>19</span></div></div>
-    </div>
+    <RulesWalkthrough key={language} t={t} language={language} instrument suspended={walkthroughPaused} />
   </main>;
 }
