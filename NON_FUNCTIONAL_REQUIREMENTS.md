@@ -130,4 +130,4 @@ Hosts can disable agent joins to avoid giving one operator access to multiple pr
 
 - Repeat startup, latency, and rendering measurements on real phones and Wi-Fi. Check TV readability, complete the device smoke test including offline LAN play and first-time player comprehension, and finish the supported browser version matrix and manual accessibility review.
 - Obtain native-speaker sign-off for Hungarian. Confirm the applicable distribution terms and audio startup timing before signing off on narration.
-- Configure the GitHub production environment and the Cloudflare Access app, verify the custom domain after review, and measure a full authenticated production MCP auction.
+- Verify the custom domain and Cloudflare Access against the deployed app, then measure a full authenticated production MCP auction.

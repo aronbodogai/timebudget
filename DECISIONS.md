@@ -13,3 +13,4 @@
 - Require English and Hungarian for localization acceptance. Keep Korean available as an optional locale.
 - Bundle English and Hungarian captioned rules videos generated from the same catalogs as the written rules. Load them when a player opens and plays the video.
 - Use the landing-page Time Bank and rules dialog to play the same walkthrough. Offer mute and a saved volume setting wherever a local narration track is available.
+- Use Cloudflare Workers Builds for production pushes to `main`. GitHub Actions runs the required quality checks before pull requests can merge.

@@ -28,8 +28,8 @@ The gate checks types, engine and Worker tests, the production build, an entire 
 
 ## Cloudflare release
 
-The app targets `timebudget.aroncreates.com`. The Cloudflare zone must be in the deployment account. The GitHub `production` environment needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets and `CF_ACCESS_TEAM_URL` and `CF_ACCESS_AUD` variables.
+Cloudflare Workers Builds deploys `timebudget.aroncreates.com` on every push to `main`. It runs `npm run build` and then `npm run deploy` against the generated Worker configuration. The Cloudflare build settings supply the Node version and pass `CF_ACCESS_TEAM_URL` and `CF_ACCESS_AUD` to the Worker at deploy time.
 
 Configure a self-hosted Cloudflare Access app with Managed OAuth on `timebudget.aroncreates.com/mcp`. Set the team URL and audience to that application’s values. Browser play remains open to guests. Verify an unauthorized MCP call gets 401 and an authorized client can create, join, read, wait, and bid before opening the site to players. [Managed OAuth documentation](https://developers.cloudflare.com/changelog/post/2026-03-20-managed-oauth/)
 
-The GitHub workflow builds and deploys when `main` changes. Present local UI changes and obtain review before merging. The Worker’s public preview subdomains are disabled.
+GitHub Actions runs the required `quality` check on pull requests and on `main`. Present local UI changes and obtain review before merging. Production deploys from `main`, and Cloudflare branch previews are disabled.
