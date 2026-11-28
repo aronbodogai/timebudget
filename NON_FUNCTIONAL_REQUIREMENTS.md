@@ -111,7 +111,7 @@ Hosts can disable agent joins to avoid giving one operator access to multiple pr
 3. Pair a TV and check that its display is readable from 3 m.
 4. Dismiss the rules gate and confirm that written rules remain accessible.
 5. Start with at least two seats and opt out during the first five seconds.
-6. Hold through entry and release after the balance starts falling.
+6. Hold through entry and release after the bidding phase begins.
 7. Check the winner and token count on both phones and the TV.
 8. Lock a phone or drop Wi-Fi, reconnect and resume the same seat.
 9. Complete a match and verify the Piece, elimination, and exported replay.
@@ -125,9 +125,19 @@ Hosts can disable agent joins to avoid giving one operator access to multiple pr
 - A browser clock five minutes fast still displayed the correct five-second entry countdown. The same seat reconnected 344 ms after the isolated Vite server became available following a restart.
 - The English and Hungarian catalogs have 121 matching keys and placeholder sets. The captioned videos run 42.25 and 46 seconds respectively. Both use the written rules as the text alternative.
 - Two authenticated MCP test clients used the Worker handler to finish a 19-round auction in workerd. The test used a local signing key for the Access assertion and confirmed the unsigned request returned 401. The local quality gate and Wrangler deployment dry run passed.
+- With the attributed English clips bundled, the first audio started in 43–156 ms in desktop lab runs across Chrome, Firefox, and WebKit. Play, Pause, Mute, and the remembered volume worked in all three engines. The updated controls and footer fit at 360 px.
+
+## Live verification on 2026-11-28
+
+- The public site and its JavaScript loaded successfully. Chromium showed approximately 112 KB of encoded JavaScript on initial load. Chrome, Firefox, and WebKit played the captioned walkthrough and switched between Play and Pause. Sampled widths from 360 px to 1920 px had no horizontal overflow or Time Bank overlap. On the deployed layout the icon-only button sat near the bottom of the 806×621 viewport and required scrolling at 360×780. The sampled phone controls measured at least 44×44 px.
+- Help offered the English rules video and written rules in English and Hungarian. In Chrome the dialog dismissed via Escape, Close, and click outside. The sampled English home and Help screens had zero automated axe violations.
+- Production serves the captioned walkthrough without audio. The build under audit has no narration MP3s, so the walkthrough has no mute or volume controls. The ten English clips in the local preview each meet the 250 KB size limit. The follow-up build adds these clips with noncommercial attribution documented in `NARRATION.md`. Production deployment and real-phone audio startup timing remain pending under NFR-PERF-5.
+- A normal-speed live auction completed all 19 rounds with two browser players, a spectator, and a paired TV view. Across 174 WebSocket views, exact balances and bid amounts stayed hidden during play. All four views received the same final balances and standings. A guest recovered the same seat and action sequence after reloading in 294 ms. The host's completed replay reproduced the same history and standings from 50 logged actions and omitted player names. The host could export only after the auction, and guest and anonymous requests were denied.
+- Anonymous initialization of `/mcp` returned 401 with an OAuth challenge, and its advertised resource metadata returned 200. Cloudflare Access uses the same identity provider and allow rules as Stocks. Production `/api/health` returned 404, as required for the local-only endpoint.
+- The live page includes a Cloudflare Web Analytics beacon from `static.cloudflareinsights.com`. This fails the analytics-free requirement in NFR-SEC-6 and the same-origin requirement in NFR-LIC-5.
 
 ## Release verification pending
 
 - Repeat startup, latency, and rendering measurements on real phones and Wi-Fi. Check TV readability, complete the device smoke test including offline LAN play and first-time player comprehension, and finish the supported browser version matrix and manual accessibility review.
-- Obtain native-speaker sign-off for Hungarian. Confirm the applicable distribution terms and audio startup timing before signing off on narration.
-- Verify the custom domain and Cloudflare Access against the deployed app, then measure a full authenticated production MCP auction.
+- Obtain native-speaker sign-off for Hungarian and measure English narration startup on a phone after release.
+- Complete an authenticated production MCP auction and measure tool-call latency.

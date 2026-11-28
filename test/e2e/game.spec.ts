@@ -18,13 +18,32 @@ test('keeps the Time Bank controls and round markers visible across breakpoints'
     await page.setViewportSize({ width, height: 621 });
     expect(await bank.evaluate((panel) => {
       const bounds = panel.getBoundingClientRect();
+      const dial = panel.querySelector('.instrument-center')!.getBoundingClientRect();
       const footer = panel.querySelector('.instrument-foot')!.getBoundingClientRect();
       const controls = panel.querySelector('.playback-controls')!.getBoundingClientRect();
-      return document.documentElement.scrollWidth <= innerWidth && footer.bottom <= controls.top && controls.bottom <= bounds.bottom;
+      return document.documentElement.scrollWidth <= innerWidth && controls.bottom <= dial.top && footer.bottom <= bounds.bottom;
     }), `Time Bank fits at ${width}px`).toBe(true);
   }
-  await bank.getByRole('button', { name: 'Play rules walkthrough' }).click();
-  await expect(bank.getByRole('button', { name: 'Pause rules walkthrough' })).toBeVisible();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByText('Rules narration · elevenlabs.io')).toBeVisible();
+  await expect(footer.getByText('This site was coded by Sol 6.2')).toBeVisible();
+  const play = bank.getByRole('button', { name: 'Play rules walkthrough' });
+  const pause = bank.getByRole('button', { name: 'Pause rules walkthrough' });
+  const audio = bank.locator('audio');
+  await expect(play).toContainText('Play rules walkthrough');
+  await play.click();
+  await expect(pause).toContainText('Pause rules walkthrough');
+  await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
+  await pause.click();
+  await expect(audio).toHaveJSProperty('paused', true);
+  const volume = bank.getByRole('slider', { name: 'Rules narration volume' });
+  await volume.fill('37');
+  await expect(audio).toHaveJSProperty('volume', 0.37);
+  await bank.getByRole('button', { name: 'Mute rules narration' }).click();
+  await expect(audio).toHaveJSProperty('muted', true);
+  await bank.getByRole('button', { name: 'Unmute rules narration' }).click();
+  await expect(volume).toHaveValue('37');
+  await play.click();
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

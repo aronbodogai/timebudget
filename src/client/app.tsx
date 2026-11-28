@@ -101,7 +101,11 @@ export function App() {
     </header>
     {session ? <RoomScreen key={session.code} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
       : <Home key={invited} t={t} language={language} invited={invited} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
-    <footer className="site-footer"><a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a><span>{t('version', { version: pkg.version })}</span></footer>
+    <footer className="site-footer">
+      <a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a>
+      <div className="footer-credits"><span>{t('rulesNarrationTitle')}</span><span>{t('codedBy')}</span></div>
+      <span>{t('version', { version: pkg.version })}</span>
+    </footer>
     {help && <RulesDialog t={t} language={locale} gate={false} close={() => setHelp(false)} />}
     {issue && <div className="toast" role="alert"><span>{t(`errors.${issue}`)}</span><button className="icon-button" aria-label={t('close')} onClick={() => setIssue(null)}>×</button></div>}
   </div>;
