@@ -1,0 +1,28 @@
+# Time Budget design system
+
+Time Budget is a phone-first time auction. The interface borrows the visual language of a stopwatch with tabular digits, fine tick marks, and restrained amber highlights. Use locally available system fonts.
+
+## Tokens
+
+| Role | Dark | Light |
+| --- | --- | --- |
+| Canvas | `#10121a` | `#f1f0f7` |
+| Surface | `#191c27` | `#ffffff` |
+| Inset | `#12141e` | `#f7f6fc` |
+| Raised | `#242838` | `#e9e8f3` |
+| Border | `#34394c` | `#c7c6d6` |
+| Primary text | `#f3f3fa` | `#1b1d2b` |
+| Secondary text | `#b8bcd0` | `#55596c` |
+| Interactive indigo | `#a9a9ff` | `#4b42bd` |
+| Timer and result amber | `#ffc478` | `#8c4d09` |
+| Connected mint | `#96e0c0` | `#135f45` |
+
+Define the tokens on `:root`. Start with the device’s color preference and persist a local override. Use 10, 16, and 24 px corner radii for controls, panels, and full sections.
+
+## Screens
+
+- The home screen presents the premise, auction limits, and create or join form. The desktop layout places a stopwatch illustration beside the form. On phones it places the form first.
+- The lobby centers the room code. The host can reveal an invite link and QR code, pair a TV, add bots, and start. A roster follows on a phone and sits beside the lobby on larger screens.
+- The auction shows round progress, phase, and a large hold control for player seats. A viewer gets the phase and standings only. Keep the hold action reachable by touch, Space, or Enter.
+- A result displays the round winner and the player's own bid. The final screen labels the Piece recipient and eliminated seat, and shows remaining time in the table.
+- Keep screens usable at 360 px. Enlarge scores for TV mode. Use text to identify phase, connection, and winner. Respect reduced motion and keep controls at least 44 px tall.

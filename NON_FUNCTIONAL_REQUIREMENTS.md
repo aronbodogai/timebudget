@@ -1,0 +1,124 @@
+# Time Budget non-functional requirements
+
+Adapted from the imported Mystery Stock Market requirements for the Time Budget auction. Stock, trade, and board checks apply to bids, results, and seat counts. Production targets `timebudget.aroncreates.com` on Cloudflare Workers. Local play uses the same runtime in Vite with no Internet uplink required after installation.
+
+## Performance and capacity
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-PERF-1 | Action and visible state propagation p95 ≤ 250 ms on local Wi-Fi with 16 seats | Timestamp a full-room game. Measure private acknowledgements at the bidder and public updates at all connected screens. |
+| NFR-PERF-2 | Bot actions, engine settlement and broadcast ≤ 100 ms per round with 16 seats | Measure the Worker from the scheduled settlement to publication. |
+| NFR-PERF-3 | Interactive on phone over LAN in ≤ 3 s and JS ≤ 300 KB gzip | Vite build report and real-phone stopwatch. |
+| NFR-PERF-4 | Timer visuals sustain 60 fps on a mid-range phone and honor reduced motion | Browser Performance panel with both motion preferences. |
+| NFR-PERF-5 | Narration and audio start within 500 ms of Play, with clips ≤ 250 KB | Test on a phone and check assets. |
+| NFR-PERF-6 | At most 20 client messages per second per socket, with an error code on excess | Workerd test floods one socket. |
+| NFR-CAP-1 | Keep performance targets with 16 players, 8 spectators, and 4 TVs per room | Full-room test and Wi-Fi measurement. |
+| NFR-CAP-2 | At least five concurrent rooms without missing NFR-PERF-1 | Run five rooms and measure latency. |
+| NFR-CAP-3 | 2–16 seats on phone, PC and TV | Check the roster and standings with 2, 8, and 16 seats. |
+| NFR-CAP-4 | Snapshot and action log ≤ 1 MB at max seats | Measure storage after a full game. |
+| NFR-CAP-5 | End after 19 rounds, with absolute bounds of 24 rounds and four hours. Clean up idle lobbies. | Engine timing and Durable Object alarm tests. |
+
+## Reliability and fair play
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-REL-1 | A seed and ordered actions replay to byte-identical state | Run the same log twice and compare serialized states. |
+| NFR-REL-2 | Fixed-seed games keep a stable fingerprint when unrelated behavior changes | Record three bot-game fingerprints and review deliberate changes. |
+| NFR-REL-3 | Resume the same seat in ≤ 3 s after reconnection. Retried bids apply once. | Kill the socket and reconnect. Check persisted sequence numbers. |
+| NFR-REL-4 | Persist accepted actions before acknowledging them | Read the SQLite state after an acknowledgement and evict the Durable Object. |
+| NFR-REL-5 | Room resumes after restarting Vite | Restart `npm run dev` during a match and rejoin the same seat. |
+| NFR-REL-6 | Durable Object alarms advance server deadlines. The client displays time using a server offset. | Alarm tests and browser clock-skew check. |
+| NFR-REL-7 | Validate all client input with Zod. Invalid messages return a code and leave state intact. | Protocol tests with malformed values. |
+| NFR-SEC-1 | Opponent bids, hold state, and current balances stay private during the auction | Scan frames on every viewer role and compare browser and MCP projections. |
+| NFR-SEC-2 | Server measures all bids and decides outcomes | Review intent schemas and exercise server alarm deadlines. |
+| NFR-SEC-3 | 128-bit random seat credentials. The Worker stores hashes. | Check token generation and SQLite state. |
+| NFR-SEC-4 | Enable LAN binding only during an event and keep the port off the public Internet | Test default and explicit host settings. |
+| NFR-SEC-5 | Secrets live in ignored `.dev.vars`, the OS keychain, or GitHub/Cloudflare secrets | TruffleHog in the local gate and CI. |
+| NFR-SEC-6 | Collect a display name only for browser play. Keep play free of analytics and third-party trackers. | Review browser requests and stored data. |
+| NFR-SEC-7 | Per IP or authenticated agent, allow ≤ 10 room creations per hour, ≤ 10 joins per minute, and ≤ 3 open lobbies or games. Expire unstarted rooms after 30 minutes. | Exercise rolling limits and lobby expiry. |
+
+## Usability and localization
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-UX-1 | Phone at 360 px and up, desktop through 1920 px, and TV at 1920×1080 from 3 m. No horizontal scrolling. | Browser emulation and a TV check. |
+| NFR-UX-2 | WCAG 2.2 AA contrast, keyboard controls, accessible names, and text cues for phase and results | Automated accessibility audit and keyboard-only playthrough. |
+| NFR-UX-3 | `DESIGN.md` defines `:root` tokens and dark and light modes. Reserve indigo for interactions. | Review home, lobby, and auction in both themes. |
+| NFR-UX-4 | A new player understands the game in ≤ 2 minutes. Offer a rules video and written rules when entering. | Observe a first-time player on a phone. |
+| NFR-UX-5 | Pop-ups support Close, Escape, and click outside. The one-time rules gate uses its acknowledgement button. | Test each dialog. |
+| NFR-UX-6 | Interactive touch targets measure ≥ 44×44 px | Measure on phone layouts. |
+| NFR-L10N-1 | All UI strings live in the type-checked `en`, `hu`, and `ko` catalogs | Typecheck a missing translation key. |
+| NFR-L10N-2 | Room events and errors use codes and params | Protocol review. |
+| NFR-L10N-3 | Each rule caption conveys the same information in all three languages | Compare caption catalogs and listen to recordings. |
+| NFR-L10N-4 | All room screens use the host’s game language | Browser test joins an English room from Korean and Hungarian devices. |
+| NFR-L10N-5 | Format timers and counts with `Intl` | Check labels and timer formats in each locale. |
+| NFR-L10N-6 | Review all machine-written Hungarian and Korean strings with native speakers before a party | Maintain `TRANSLATION_REVIEW.md` and check it against the catalogs. |
+
+## Maintainability and environment
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-MNT-1 | TypeScript `strict` and `noUncheckedIndexedAccess` | `npm run typecheck`. |
+| NFR-MNT-2 | Pure engine with explicit time inputs and seeded randomness | Review imports and replay traces. |
+| NFR-MNT-3 | Keep timing and round configuration as typed data | Test production limits and test configuration. |
+| NFR-MNT-4 | Preserve RNG order for existing game rules | Verify fixed-seed fingerprints. |
+| NFR-MNT-5 | Record dated design decisions and trade-offs | Review `DECISIONS.md`. |
+| NFR-MNT-6 | Pin dependency versions with a lockfile. Avoid packages published within the last 14 days on party day. | `npm ci` and check release dates when updating. |
+| NFR-ENV-1 | Set up on clean Windows, macOS and Linux in 15 minutes. Pin Node and keep Wrangler and Vite project-local. | Clean `npm ci` on each platform. |
+| NFR-ENV-2 | `npm run dev` starts Vite and Cloudflare workerd on port 5173. An explicit LAN bind enables phone access. | Join from a phone by QR. |
+| NFR-ENV-3 | The Worker uses workerd in tests, dev, and deployment | Run the Worker suite and validate the Wrangler bundle. |
+| NFR-ENV-4 | Empty `PUBLIC_ORIGIN` uses the current origin for LAN invites | Open on the LAN hostname and scan the resulting QR. |
+| NFR-ENV-5 | Support the latest two Chrome, Safari, and Firefox versions on supported phone and PC platforms | Cross-browser smoke test. |
+| NFR-ENV-6 | Offline LAN play. Keep assets local. | Disconnect the router uplink and play. |
+
+`npm run check` runs typecheck, Vitest engine tests, Durable Object tests in workerd, production build, Playwright, manifest checks, and a TruffleHog filesystem scan. It stops on the first failure and targets three minutes. Engine coverage must reach 90% of lines and the viewer projection 100% of branches. Playwright completes an auction with a host, two guests, and a TV and scans WebSocket frames. Check three seeded bot games at full capacity.
+
+The public repository backs up the code. Protect `main` with pull requests and passing CI. Display the package version and GitHub link in the app. Tag releases. Deploy through Cloudflare only after local review.
+
+## Hosted MCP
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-MCP-1 | Streamable HTTP MCP at `/mcp` on the same Worker | Inspect the server with an MCP client. |
+| NFR-MCP-2 | Headless tools cover create, join, read, hold, release, and host setup and start | Complete an auction in an authenticated MCP client. |
+| NFR-MCP-3 | Same game engine, limits, and seat projection as browser play | Compare MCP and WebSocket results. |
+| NFR-MCP-4 | `wait_for_change` returns on a viewer-visible change or within 30 s | Make a bid or wait for a deadline from an MCP client. |
+| NFR-MCP-5 | Derive input and output schemas from the Zod protocol. Return codes and params and localized messages where applicable. | Inspect tool schemas and success/error responses. |
+| NFR-MCP-6 | Tool calls p95 ≤ 300 ms, excluding long waits | Time an authenticated client. |
+| NFR-MCP-7 | Label agents in the roster. Let hosts disable agent joins. Limit each agent to 20 messages per second. | Verify join settings and message limits. |
+| NFR-MCP-8 | Require Cloudflare Access Managed OAuth for MCP. Leave browser play open to guests. Bind agent actions and limits to the authenticated account. | Check unauthenticated 401 and a successful authenticated game. |
+
+Hosts can disable agent joins to avoid giving one operator access to multiple private views through separate seats.
+
+## Diagnostics and assets
+
+| ID | Target | Check |
+| --- | --- | --- |
+| NFR-OBS-1 | Structured room event logs with round and code, excluding names and seat credentials | Inspect dev and Worker logs. |
+| NFR-OBS-2 | Host can export a completed match as seeded actions for replay | Download the log and replay it. |
+| NFR-OBS-3 | An uncaught client error yields a code and includes the room code in diagnostics | Inject a development error. |
+| NFR-OBS-4 | Local-only `/api/health` lists rooms, sockets and alarm deadlines | Query during a local game. |
+| NFR-LIC-1 | Store narration and audio locally. Record the voice, generator and date in `NARRATION.md`. | Compare the script and asset list. |
+| NFR-LIC-2 | Confirm the generator's terms and attribution cover distribution | Review terms before publishing assets. |
+| NFR-LIC-3 | Credit the inspiration and use original game content and artwork | Review the footer, rules and repository. |
+| NFR-LIC-4 | Document bundled font and dependency licenses | Check `THIRD_PARTY.md` against the lockfile. |
+| NFR-LIC-5 | Browser play uses local assets and same-origin requests | Play while offline on the LAN. |
+
+## Phone smoke test
+
+1. Open the LAN address on a phone and create a room.
+2. Scan the room’s QR code on a second phone and join.
+3. Pair a TV and check that its display is readable from 3 m.
+4. Dismiss the rules gate and confirm that written rules remain accessible.
+5. Start with at least two seats and opt out during the first five seconds.
+6. Hold through entry and release after the balance starts falling.
+7. Check the winner and token count on both phones and the TV.
+8. Lock a phone or drop Wi-Fi, reconnect and resume the same seat.
+9. Complete a match and verify the Piece, elimination, and exported replay.
+10. Check both themes and play one round with no Internet uplink.
+
+## Release verification pending
+
+- Measure phone startup, latency and rendering targets on real Wi-Fi with max seats, viewers and five simultaneous rooms. Repeat browser, keyboard, accessibility, clock-skew and LAN restart checks.
+- Complete native-speaker review and confirm that distributed rules narration and video meet the asset and launch requirements.
+- Wire up Cloudflare credentials and the Access app, complete an authenticated MCP auction, and verify the custom domain after review.

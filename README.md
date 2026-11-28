@@ -1,2 +1,33 @@
-# timebudget
-Time Budget, a phone-first multiplayer time auction game
+# Time Budget
+
+Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a private ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated.
+
+## Local play
+
+```sh
+npm ci
+npm run dev
+```
+
+Use Node 24.16.0 and open `http://localhost:5173`. For a party on your own LAN, run `npm run dev -- --host` and open the printed LAN URL on the host device before generating a QR code. Permit port 5173 on the private network while playing. Stop the dev server afterward.
+
+Create a room, share its link or QR code, and start with at least two seats. Add bots to play from one browser. Use **Pair a TV** in the lobby to generate a short-lived code for the TV display. Keep the same browser and room link to resume your seat.
+
+## Quality gate
+
+```sh
+npx playwright install chromium
+npm run check
+```
+
+Install TruffleHog 3.100.1 from its [official release](https://github.com/trufflesecurity/trufflehog/releases/tag/v3.100.1). Put it on `PATH` or set `TRUFFLEHOG_PATH`. On a machine with Chrome already installed, set `PLAYWRIGHT_CHANNEL=chrome` to use it for the browser test.
+
+The gate checks types, engine and Worker tests, the production build, an entire browser auction, translation and license manifests, and TruffleHog. Review the acceptance status and phone smoke test in [the NFR](NON_FUNCTIONAL_REQUIREMENTS.md).
+
+## Cloudflare release
+
+The app targets `timebudget.aroncreates.com`. The Cloudflare zone must be in the deployment account. The GitHub `production` environment needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets and `CF_ACCESS_TEAM_URL` and `CF_ACCESS_AUD` variables.
+
+Configure a self-hosted Cloudflare Access app with Managed OAuth on `timebudget.aroncreates.com/mcp`. Set the team URL and audience to that application’s values. Browser play remains open to guests. Verify an unauthorized MCP call gets 401 and an authorized client can create, join, read, wait, and bid before opening the site to players. [Managed OAuth documentation](https://developers.cloudflare.com/changelog/post/2026-03-20-managed-oauth/)
+
+The GitHub workflow builds and deploys when `main` changes. Present local UI changes and obtain review before merging. The Worker’s public preview subdomains are disabled.

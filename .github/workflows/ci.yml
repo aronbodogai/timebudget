@@ -1,0 +1,64 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install TruffleHog
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=3.100.1
+          archive=trufflehog_${version}_linux_amd64.tar.gz
+          checksums=trufflehog_${version}_checksums.txt
+          url=https://github.com/trufflesecurity/trufflehog/releases/download/v${version}
+          mkdir -p .tools/trufflehog
+          cd .tools/trufflehog
+          curl -fsSLO "$url/$archive"
+          curl -fsSLO "$url/$checksums"
+          grep -F "$archive" "$checksums" | sha256sum --check --strict
+          tar -xf "$archive" trufflehog
+      - run: npm run check
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy Cloudflare Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCESS_TEAM_URL: ${{ vars.CF_ACCESS_TEAM_URL }}
+          CF_ACCESS_AUD: ${{ vars.CF_ACCESS_AUD }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
+          : "${CF_ACCESS_TEAM_URL:?Missing Cloudflare Access team URL}"
+          : "${CF_ACCESS_AUD:?Missing Cloudflare Access application audience}"
+          npm run deploy -- --var "CF_ACCESS_TEAM_URL:$CF_ACCESS_TEAM_URL" "CF_ACCESS_AUD:$CF_ACCESS_AUD"
