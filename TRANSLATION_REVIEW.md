@@ -59,7 +59,6 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | bidding | Bidding | Licitálás |
 | result | Round result | A forduló eredménye |
 | standings | Standings | Állás |
-| privateBank | Your time left | Hátralévő időd |
 | bidNow | Hold to bid | Tartsd nyomva a licithez |
 | hold | Keep holding | Tartsd nyomva |
 | release | Release to stop | Engedd fel a gombot |
@@ -70,7 +69,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | noTime | Your time bank is empty. | Elfogyott az időkereted. |
 | bidDetails | Each bid is private. Time stops when you release. | A licitek titkosak. Ha elengeded a gombot, megáll az idő. |
 | skipped | You passed this round. | Kihagytad ezt a fordulót. |
-| spent | Time bid | Licitidő |
+| bidPlaced | You bid in this round. | Licitáltál ebben a fordulóban. |
 | nextRound | Next round in {time} | Következő forduló {time} múlva |
 | winner | {name} wins the round. | {name} nyerte a fordulót. |
 | noWinner | No bid this round. | Ebben a fordulóban nem volt licit. |
@@ -97,7 +96,6 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | replaySaved | Replay downloaded. | A visszajátszás letöltve. |
 | skipLink | Skip to game | Ugrás a játékhoz |
 | demo | TIME BANK | IDŐKERET |
-| spentAria | Time spent bidding | Licittel töltött idő |
 | ok | Action accepted. | A művelet sikerült. |
 | errors.bad_input | Check the information and try again. | Ellenőrizd az adatokat, majd próbáld újra. |
 | errors.not_found | That room is closed or the code is incorrect. | A szoba bezárt, vagy hibás a kód. |

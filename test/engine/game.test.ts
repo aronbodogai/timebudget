@@ -48,12 +48,15 @@ describe('concealed auction', () => {
     expect(bid(game, 's1', 'press', 2).error).toBe('bid_closed');
     game = bid(game, 's1', 'release', 499).game;
     game = bid(game, 's2', 'press', 4).game;
-    expect(project(game, host).mine).toMatchObject({ bid: 'out', bank: 2000 });
-    expect(project(game, guest).mine).toMatchObject({ bid: 'held', bank: 2000 });
+    expect(project(game, host).mine).toEqual({ id: 's1', bid: 'out', hasTime: true });
+    expect(project(game, guest).mine).toEqual({ id: 's2', bid: 'held', hasTime: true });
+    expect(game.players.map(({ bank }) => bank)).toEqual([2000, 2000]);
     game = reduce(game, { type: 'tick', at: 500 });
     expect(bid(game, 's1', 'press', 501).error).toBe('bid_closed');
     game = bid(game, 's2', 'release', 1000).game;
-    expect(project(game, guest).mine).toMatchObject({ bid: 'done', spent: 500, bank: 1500 });
+    expect(project(game, guest).mine).toEqual({ id: 's2', bid: 'done', hasTime: true });
+    expect(game.players[1]?.bank).toBe(1500);
+    expect(game.round?.bids.find(({ id }) => id === 's2')?.spent).toBe(500);
     expect(project(game, tv).round).not.toHaveProperty('revealAt');
     expect(game.history).toEqual([]);
     game = reduce(game, { type: 'tick', at: 1100 });
@@ -151,9 +154,12 @@ describe('viewer projections', () => {
       expect(project(released, watcher)).toEqual(project(started, watcher));
     }
     const view = project(pressed, host);
-    expect(view.mine?.bid).toBe('held');
+    expect(view.mine).toEqual({ id: 's1', bid: 'held', hasTime: true });
+    const exhausted = { ...started, players: started.players.map((player) => player.id === 's1' ? { ...player, bank: 0 } : player) };
+    expect(project(exhausted, host).mine?.hasTime).toBe(false);
     expect(view.round).not.toHaveProperty('bids');
     expect(view.players.every((player) => !('bank' in player))).toBe(true);
+    expect(project({ ...started, status: 'finished' }, tv).players.every((player) => 'bank' in player)).toBe(true);
     expect(project({ ...lobby(0), status: 'finished' }, tv).outcome).toEqual({ piece: null, eliminated: null });
   });
 });

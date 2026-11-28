@@ -52,7 +52,7 @@ export const viewSchema = z.strictObject({
   host: z.boolean(),
   role: z.enum(['player', 'spectator', 'tv']),
   players: z.array(z.strictObject({ id: z.string(), name: displayName, kind: z.enum(['human', 'bot', 'agent']), tokens: ms, bank: ms.optional() })),
-  mine: z.strictObject({ id: z.string(), bank: ms, bid: z.enum(['idle', 'held', 'out', 'done']), spent: ms }).nullable(),
+  mine: z.strictObject({ id: z.string(), hasTime: z.boolean(), bid: z.enum(['idle', 'held', 'out', 'done']) }).nullable(),
   round: z.strictObject({
     number: round, phase: z.enum(['entry', 'bidding', 'result']), entryEndsAt: ms, resultEndsAt: ms.nullable(), result: roundResult.nullable(),
   }).nullable(),

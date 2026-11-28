@@ -161,12 +161,12 @@ label input::placeholder { color: var(--muted); }
 .auction > .round-track { width: min(100%, 540px); }
 .entry-count { font-family: var(--mono); color: var(--amber); font-weight: 750; font-size: 1.5rem; }
 .bid-button { isolation: isolate; width: min(100%, 306px); aspect-ratio: 1; display: flex; justify-content: center; flex-direction: column; align-items: center; gap: 5px; position: relative; color: var(--text); border: 1px solid var(--indigo); border-radius: 50%; background: var(--inset); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 20px; }
-.bid-button::before { content: ''; position: absolute; inset: 9px; z-index: -1; border-radius: 50%; background: conic-gradient(var(--indigo) var(--remaining), var(--border) 0); mask: radial-gradient(farthest-side, transparent 97%, black 97%); }
+.bid-button::before { content: ''; position: absolute; inset: 9px; pointer-events: none; border-radius: 50%; border: 1px solid var(--border); }
 .bid-button.holding { background: var(--raised); }
+.bid-button.holding::before { border-color: var(--indigo); }
 .bid-button[aria-disabled='true'] { border-color: var(--border); }
-.bid-bank-label, .bid-help { color: var(--muted); font-size: .92rem; }
-.bid-button strong { font: 770 clamp(2rem, 7vw, 3.85rem) / 1.18 var(--mono); letter-spacing: -.075em; white-space: nowrap; }
-.bid-action { color: var(--indigo); font-weight: 750; font-size: 1.02rem; max-width: 18ch; }
+.bid-help { color: var(--muted); font-size: .92rem; }
+.bid-action { color: var(--indigo); font-weight: 750; font-size: clamp(1.2rem, 4vw, 1.55rem); max-width: 14ch; }
 .round-summary { background: var(--inset); border: 1px solid var(--border); padding: 28px 14px; border-radius: var(--r-md); width: 100%; display: grid; gap: 12px; }
 .round-summary strong { font-size: clamp(1.2rem, 3vw, 2rem); color: var(--amber); overflow-wrap: anywhere; }
 .watch-view { display: grid; place-items: center; padding: 24px 0; color: var(--muted); }

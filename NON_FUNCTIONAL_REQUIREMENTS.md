@@ -29,7 +29,7 @@ Adapted from the imported Mystery Stock Market requirements for the Time Budget 
 | NFR-REL-5 | Room resumes after restarting Vite | Restart `npm run dev` during a match and rejoin the same seat. |
 | NFR-REL-6 | Durable Object alarms advance server deadlines. The client displays time using a server offset. | Alarm tests and browser clock-skew check. |
 | NFR-REL-7 | Validate all client input with Zod. Invalid messages return a code and leave state intact. | Protocol tests with malformed values. |
-| NFR-SEC-1 | Opponent bids, hold state, and current balances stay private during the auction | Scan frames on every viewer role and compare browser and MCP projections. |
+| NFR-SEC-1 | Exact balances and bid amounts stay private until the auction ends. A player may see only their own bid status and time eligibility. | Scan frames on every viewer role and compare browser and MCP projections. |
 | NFR-SEC-2 | Server measures all bids and decides outcomes | Review intent schemas and exercise server alarm deadlines. |
 | NFR-SEC-3 | 128-bit random seat credentials. The Worker stores hashes. | Check token generation and SQLite state. |
 | NFR-SEC-4 | Enable LAN binding only during an event and keep the port off the public Internet | Test default and explicit host settings. |

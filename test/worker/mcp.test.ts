@@ -48,7 +48,7 @@ it('validates an Access assertion and sends only seat projections through tools'
     const wait = tool('wait_for_change', { ...credential, after: before.view.version });
     expect(await tool('press', { ...credential, round: 1, seq: 3 })).toMatchObject({ code: 'ok' });
     const after = seatView.parse((await wait).data);
-    expect(after.view.mine?.bid).toBe('held');
+    expect(after.view.mine).toEqual({ id: 's1', bid: 'held', hasTime: true });
     expect(after.view.players.every((player) => !('bank' in player))).toBe(true);
     expect(after.view.round).not.toHaveProperty('bids');
     expect(keyFetch).toHaveBeenCalledTimes(1);

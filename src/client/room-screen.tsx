@@ -168,12 +168,11 @@ function Auction({ t, language, view, offset, send, connected }: {
   const serverTime = now + offset.current;
   const entryRemaining = Math.min(view.rules.entryMs, Math.max(0, round.entryEndsAt - serverTime));
   const active = mine?.bid === 'held' || pressed;
-  const spent = round.phase === 'bidding' && active ? Math.min(mine?.bank ?? 0, Math.max(0, serverTime - round.entryEndsAt)) : mine?.spent ?? 0;
-  const currentBank = Math.max(0, (mine?.bank ?? 0) - (mine?.bid === 'held' ? spent : 0));
-  const canPress = connected && mine && mine.bank > 0 && mine.bid === 'idle' && entryRemaining > 0 && round.phase === 'entry';
+  const canPress = connected && mine?.hasTime && mine.bid === 'idle' && entryRemaining > 0 && round.phase === 'entry';
   const canStop = active && round.phase !== 'result';
   const winner = view.players.find(({ id }) => id === round.result?.winner);
   const label = active ? (pressed ? (round.phase === 'entry' ? 'hold' : 'release') : 'resumeBid') : 'bidNow';
+  const actionLabel = canPress || canStop ? label : mine?.hasTime ? 'waitingResult' : 'noTime';
 
   function begin() {
     if (canPress && physical.current === null && roundNumber && send({ type: 'press', round: roundNumber })) {
@@ -190,13 +189,12 @@ function Auction({ t, language, view, offset, send, connected }: {
     <h1>{t(round.phase)}</h1>
     {round.phase === 'result' ? <div className="round-summary" role="status">
       <strong>{winner ? t('winner', { name: winner.name }) : t('noWinner')}</strong>
-      {mine && <p>{mine.bid === 'done' ? `${t('spent')} ${timeDisplay(mine.spent, language, true)}` : t('skipped')}</p>}
+      {mine && <p>{t(mine.bid === 'done' ? 'bidPlaced' : 'skipped')}</p>}
       {round.resultEndsAt && <p className="small">{t('nextRound', { time: timeDisplay(round.resultEndsAt - serverTime, language) })}</p>}
     </div> : <>
       {round.phase === 'entry' && <output className="entry-count" aria-label={t('entry')}>{timeDisplay(entryRemaining, language)}</output>}
       {mine ? <>
-        <button className={`bid-button${active ? ' holding' : ''}`} type="button" aria-label={t(label)} aria-disabled={!canPress && !canStop}
-          style={{ '--remaining': `${currentBank / view.rules.bankMs * 360}deg` } as CSSProperties}
+        <button className={`bid-button${active ? ' holding' : ''}`} type="button" aria-disabled={!canPress && !canStop}
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.preventDefault();
@@ -214,8 +212,7 @@ function Auction({ t, language, view, offset, send, connected }: {
           onKeyUp={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); end(); } }}
           onBlur={end}
           onClick={(event) => { if (event.detail === 0) { if (physical.current !== null) end(); else if (canStop && roundNumber) send({ type: 'release', round: roundNumber }); else begin(); } }}>
-          <span className="bid-bank-label">{t('privateBank')}</span><strong>{timeDisplay(currentBank, language, true)}</strong>
-          <span className="bid-action">{t(!canPress && !canStop ? mine.bank === 0 ? 'noTime' : 'waitingResult' : label)}</span>
+          <span className="bid-action">{t(actionLabel)}</span>
         </button>
         <p className="bid-help">{t(round.phase === 'entry' ? active ? 'freeExit' : 'stay' : 'bidDetails')}</p>
       </> : <div className="watch-view"><span aria-hidden="true">◷</span><p>{t('waitingResult')}</p></div>}

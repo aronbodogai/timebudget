@@ -84,17 +84,19 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
     await host.getByRole('button', { name: 'Start game' }).click();
     const bid = first.getByRole('button', { name: 'Hold to bid' });
     await expect(bid).toBeEnabled();
+    await expect(bid).toHaveText('Hold to bid');
+    await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
     const box = (await bid.boundingBox())!;
     if (process.env.UI_REVIEW) await first.screenshot({ path: 'test-results/timebudget-phone.png' });
     await first.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await first.mouse.down();
     await expect(first.getByRole('button', { name: 'Release to stop' })).toBeVisible();
-    await expect(first.locator('.bid-button strong')).not.toHaveText('00:05.0');
     await first.mouse.up();
     await expect(first.getByText('Mina wins the round.')).toBeVisible();
     await second.reload();
     await expect(second.getByText('Sam', { exact: false })).toBeVisible();
     await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
+    await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
     await expect(host.getByText('Earns 1 Piece')).toBeVisible();
     await expect(host.locator('.outcomes').getByText('Mina', { exact: true })).toBeVisible();
     const downloaded = host.waitForEvent('download');
@@ -105,7 +107,10 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
       for (const frame of frames) {
         expect(JSON.stringify(frame)).not.toMatch(/"(?:bids|seed|revealAt|botReleaseAt|hash|principal|credentials)":/);
         if (frame.type !== 'view') continue;
-        if (frame.view.status !== 'finished') expect(frame.view.players.every((player) => !('bank' in player))).toBe(true);
+        if (frame.view.status !== 'finished') {
+          expect(JSON.stringify(frame.view)).not.toMatch(/"(?:bank|spent)":/);
+          expect(frame.view.version).toMatch(/^\d+:(?:idle|held|out|done)?:(?:true|false)?$/);
+        }
         if (frame.view.role === 'tv') expect(frame.view.mine).toBeNull();
       }
     }

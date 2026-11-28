@@ -19,12 +19,11 @@ export function project(game: Game, viewer: Viewer) {
   }));
   const mine = player ? {
     id: player.id,
-    bank: player.bank,
+    hasTime: player.bank > 0,
     bid: bid?.state ?? 'idle',
-    spent: bid?.spent ?? 0,
   } as const : null;
   return {
-    version: `${game.revision}:${mine?.bid ?? ''}:${mine?.bank ?? ''}`,
+    version: `${game.revision}:${mine?.bid ?? ''}:${mine?.hasTime ?? ''}`,
     status: game.status,
     language: game.language,
     rules: game.rules,
