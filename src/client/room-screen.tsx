@@ -166,7 +166,7 @@ function Auction({ t, language, view, offset, send, connected }: {
   }, [send]);
   if (!round) return null;
   const serverTime = now + offset.current;
-  const entryRemaining = Math.max(0, round.entryEndsAt - serverTime);
+  const entryRemaining = Math.min(view.rules.entryMs, Math.max(0, round.entryEndsAt - serverTime));
   const active = mine?.bid === 'held' || pressed;
   const spent = round.phase === 'bidding' && active ? Math.min(mine?.bank ?? 0, Math.max(0, serverTime - round.entryEndsAt)) : mine?.spent ?? 0;
   const currentBank = Math.max(0, (mine?.bank ?? 0) - (mine?.bid === 'held' ? spent : 0));

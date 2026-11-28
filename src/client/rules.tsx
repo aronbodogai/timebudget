@@ -5,19 +5,26 @@ import { captions, type Translate } from '../shared/i18n';
 export function Dialog({ title, closeLabel, close, children }: { title: string; closeLabel: string; close?: (() => void) | undefined; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
-  return <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={(event) => { event.preventDefault(); close?.(); }}
-    onClick={(event) => { if (event.target === event.currentTarget) close?.(); }}>
+  function dismiss() {
+    if (!close) return;
+    dialog.current?.close();
+    close();
+  }
+  return <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={(event) => { event.preventDefault(); dismiss(); }}
+    onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
     <div className="dialog-body">
       <h2 id="dialog-title">{title}</h2>
       {children}
-      {close && <button className="secondary full" onClick={close}>{closeLabel}</button>}
+      {close && <button className="secondary full" onClick={dismiss}>{closeLabel}</button>}
     </div>
   </dialog>;
 }
 
 const artwork = ['⌚', '10:00', '19', '●', '05', '09:58', '■', '◆', '♜', '≋'];
+const rulesVideos = import.meta.glob<string>('./rules-video/*.mp4', { eager: true, import: 'default', query: '?url&no-inline' });
 
 export function RulesDialog({ t, language, gate, close }: { t: Translate; language: Language; gate: boolean; close: () => void }) {
+  const video = rulesVideos[`./rules-video/${language}.mp4`];
   const [scene, setScene] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -50,6 +57,12 @@ export function RulesDialog({ t, language, gate, close }: { t: Translate; langua
     };
   }, [hasAudio, key, playing, scene, t]);
   return <Dialog title={t('help')} closeLabel={t('close')} close={gate ? undefined : close}>
+    {video && <details className="rules-video" onToggle={(event) => {
+      if (!event.currentTarget.open) event.currentTarget.querySelector('video')?.pause();
+    }}>
+      <summary>{t('rulesFilm')}</summary>
+      <video src={video} aria-label={t('rulesFilm')} controls playsInline preload="none" />
+    </details>}
     <div className="lesson" lang={language}>
       {hasAudio && <audio ref={audio} src={`/rules/en/s${scene + 1}.wav`} preload="none" />}
       <div className="lesson-art" aria-hidden="true">{artwork[scene]}</div>

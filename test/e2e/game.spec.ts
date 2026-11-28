@@ -25,10 +25,12 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
     await host.getByRole('button', { name: 'Create room' }).click();
     await host.getByRole('button', { name: 'I’m ready' }).click();
     const url = host.url();
-    await host.getByRole('button', { name: 'Invite players' }).click();
+    const invite = host.getByRole('button', { name: 'Invite players' });
+    await invite.press('Enter');
     await expect(host.getByRole('img', { name: /QR code/ })).toBeVisible();
     await host.keyboard.press('Escape');
     await expect(host.getByRole('dialog')).toHaveCount(0);
+    await expect(invite).toBeFocused();
     await host.getByRole('button', { name: 'Pair a TV' }).click();
     const pairing = host.getByRole('dialog').getByText(/^[0-9]{6}$/);
     await expect(pairing).toBeVisible();

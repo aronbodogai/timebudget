@@ -182,6 +182,8 @@ dialog::backdrop { background: #090911ce; }
 .dialog-body { padding: clamp(14px, 4vw, 24px); display: grid; gap: 14px; }
 .dialog-body h2 { font-size: 1.5rem; letter-spacing: -.025em; }
 .dialog-body p { line-height: 1.45; }
+.rules-video summary { align-content: center; min-height: 44px; cursor: pointer; color: var(--indigo); font-weight: 740; }
+.rules-video video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 10px; border-radius: var(--r-sm); background: var(--inset); }
 .lesson { background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; gap: 10px; text-align: center; justify-items: center; padding: 14px; }
 .lesson-art { color: var(--amber); font: 780 2.7rem / 1.3 var(--mono); }
 .written-rules { padding-inline-start: 22px; margin: 0; color: var(--muted); display: grid; gap: 5px; line-height: 1.45; }
@@ -211,7 +213,9 @@ dialog::backdrop { background: #090911ce; }
 
 @media (max-width: 380px) {
   .shell { padding-inline: 12px; }
-  .preferences .help { max-width: 72px; }
+  .site-header { gap: 6px; }
+  .preferences .help { min-width: 44px; padding-inline: 2px; font-size: .8rem; overflow-wrap: anywhere; }
+  .language-control select { max-width: 70px; }
   .facts { gap: 13px; }
   .facts div { padding-right: 10px; }
   .instrument-top, .instrument-foot > div:last-child { font-size: .82rem; }

@@ -21,7 +21,7 @@
   "language": "Nyelv",
   "dark": "Sötét téma bekapcsolása",
   "light": "Világos téma bekapcsolása",
-  "help": "Játékszabályok",
+  "help": "Szabályok",
   "close": "Bezárás",
   "repo": "GitHub-tároló",
   "version": "{version} verzió",
@@ -57,7 +57,7 @@
   "privateBank": "Hátralévő időd",
   "bidNow": "Tartsd nyomva a licithez",
   "hold": "Tartsd nyomva",
-  "release": "Engedd el a leállításhoz",
+  "release": "Engedd fel a gombot",
   "resumeBid": "Licit megállítása",
   "waitingResult": "Várakozás az eredményre",
   "stay": "A beszálláshoz tartsd nyomva a visszaszámlálás végéig.",
@@ -78,6 +78,7 @@
   "replay": "Visszajátszás letöltése",
   "home": "Vissza a kezdőlapra",
   "video": "A szabálybemutató lejátszása",
+  "rulesFilm": "A játékszabályok videón",
   "pause": "A szabálybemutató szüneteltetése",
   "restart": "A szabálybemutató újraindítása",
   "source": "A The Devil’s Plan: Death Room című műsor időaukciója ihlette.",
@@ -121,6 +122,6 @@
     "s7": "Bármikor elengedheted a gombot a licit lezárásához.",
     "s8": "A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak.",
     "s9": "A legtöbb zseton egy játékelemet ér. A legkevesebb zsetonnal kiesel.",
-    "s10": "Döntetlennél a maradék idő számít. Ha ez is azonos, a játék sorsol."
+    "s10": "Zsetonegyenlőségnél a hátralévő idő dönt. Ha ez is egyenlő, a játék rögzített véletlenmag alapján sorsol."
   }
 }

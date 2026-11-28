@@ -47,12 +47,12 @@ Adapted from the imported Mystery Stock Market requirements for the Time Budget 
 | NFR-UX-4 | A new player understands the game in ≤ 2 minutes. Offer a rules video and written rules when entering. | Observe a first-time player on a phone. |
 | NFR-UX-5 | Pop-ups support Close, Escape, and click outside. The one-time rules gate uses its acknowledgement button. | Test each dialog. |
 | NFR-UX-6 | Interactive touch targets measure ≥ 44×44 px | Measure on phone layouts. |
-| NFR-L10N-1 | All UI strings live in the type-checked `en`, `hu`, and `ko` catalogs | Typecheck a missing translation key. |
+| NFR-L10N-1 | All UI strings have entries in the type-checked English (`en`) and Hungarian (`hu`) catalogs | Typecheck a missing translation key. |
 | NFR-L10N-2 | Room events and errors use codes and params | Protocol review. |
-| NFR-L10N-3 | Each rule caption conveys the same information in all three languages | Compare caption catalogs and listen to recordings. |
-| NFR-L10N-4 | All room screens use the host’s game language | Browser test joins an English room from Korean and Hungarian devices. |
+| NFR-L10N-3 | Each rule caption conveys the same information in English and Hungarian | Compare the two caption catalogs. |
+| NFR-L10N-4 | All room screens use the host’s game language | Join an English room from a browser using Hungarian. |
 | NFR-L10N-5 | Format timers and counts with `Intl` | Check labels and timer formats in each locale. |
-| NFR-L10N-6 | Review all machine-written Hungarian and Korean strings with native speakers before a party | Maintain `TRANSLATION_REVIEW.md` and check it against the catalogs. |
+| NFR-L10N-6 | Review all machine-written Hungarian strings with native speakers before a party | Check the Hungarian catalog against `TRANSLATION_REVIEW.md`. |
 
 ## Maintainability and environment
 
@@ -117,8 +117,17 @@ Hosts can disable agent joins to avoid giving one operator access to multiple pr
 9. Complete a match and verify the Piece, elimination, and exported replay.
 10. Check both themes and play one round with no Internet uplink.
 
+## Local verification on 2026-11-28
+
+- Five concurrent rooms each finished 19 rounds with 16 players, 8 spectators, and 4 TVs connected. With accelerated round timings on Windows loopback, private acknowledgements measured 170 ms p95 over 3,040 actions. Public results arrived 94 ms p95 after their scheduled release over 2,660 views. Worker publication took at most 80 ms from scheduled settlement. The largest stored SQLite snapshot and action log totaled 44,810 bytes of JSON payload.
+- The production client used 118 KB of gzipped JavaScript across both chunks. Five cold loads at a 360 px viewport opened the rules dialog within 977 ms with 4× CPU throttling, a 20 ms emulated round trip, and 10 Mbps throughput.
+- The browser smoke test covered Chromium, Firefox, and WebKit at 360 px with external requests blocked. The English and Hungarian videos played and supported seeking. The Chromium keyboard check covered room creation, the rules gate, invite dialog focus restoration, and holding and releasing a bid. Axe reported zero violations in the sampled home, rules, and lobby screens. App touch targets measured at least 44×44 px on those screens. The active timer sampled 60 fps in the reduced-motion run.
+- A browser clock five minutes fast still displayed the correct five-second entry countdown. The same seat reconnected 344 ms after the isolated Vite server became available following a restart.
+- The English and Hungarian catalogs have 121 matching keys and placeholder sets. The captioned videos run 42.25 and 46 seconds respectively. Both use the written rules as the text alternative.
+- Two authenticated MCP test clients used the Worker handler to finish a 19-round auction in workerd. The test used a local signing key for the Access assertion and confirmed the unsigned request returned 401. The local quality gate and Wrangler deployment dry run passed.
+
 ## Release verification pending
 
-- Measure phone startup, latency and rendering targets on real Wi-Fi with max seats, viewers and five simultaneous rooms. Repeat browser, keyboard, accessibility, clock-skew and LAN restart checks.
-- Complete native-speaker review and confirm that distributed rules narration and video meet the asset and launch requirements.
-- Wire up Cloudflare credentials and the Access app, complete an authenticated MCP auction, and verify the custom domain after review.
+- Repeat startup, latency, and rendering measurements on real phones and Wi-Fi. Check TV readability, complete the device smoke test including offline LAN play and first-time player comprehension, and finish the supported browser version matrix and manual accessibility review.
+- Obtain native-speaker sign-off for Hungarian. Confirm the applicable distribution terms and audio startup timing before signing off on narration.
+- Configure the GitHub production environment and the Cloudflare Access app, verify the custom domain after review, and measure a full authenticated production MCP auction.

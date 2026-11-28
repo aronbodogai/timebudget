@@ -10,3 +10,5 @@
 - Give each room a SQLite-backed Durable Object. Store hashed credentials, a snapshot, action records, and deadlines. Use a private projection for WebSockets and MCP. Use separate Durable Objects to apply exact rolling request limits by IP or authenticated agent.
 - Use the workspace's local review workflow and a public GitHub repository. Protect `main` with pull requests and the `quality` check. Deploy to the configured Cloudflare custom domain from `main` after review and production configuration.
 - Keep the imported general NFR targets. Translate stock prices, boards and trading tests into the auction’s round, seat and bid checks. Keep the imported hosted MCP and login requirements.
+- Require English and Hungarian for localization acceptance. Keep Korean available as an optional locale.
+- Bundle English and Hungarian captioned rules videos generated from the same catalogs as the written rules. Load them when a player opens and plays the video.
