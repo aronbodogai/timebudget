@@ -24,7 +24,7 @@ Define the tokens on `:root`. Start with the device’s color preference and per
 - The home screen presents the premise, auction limits, and create or join form. The desktop layout places a stopwatch illustration beside the form. On phones it places the form first.
 - The Time Bank walkthrough shows ten selectable section markers. Highlight the current section and start its narration when selected.
 - The lobby centers the room code. The host can reveal an invite link and QR code, pair a TV, add bots, and start. A roster follows on a phone and sits beside the lobby on larger screens.
-- The `/tv` entry screen centers a pairing form with the room code and the host's six-digit pairing code.
+- The `/tv` entry screen shows a QR code for the host to scan and a form for entering the room code and the host's six-digit pairing code. The phone confirms the room code before approving.
 - The auction shows round progress, phase, and a large hold control for player seats. Observers can join with the room code and see each player's remaining time as of the last result. A paired TV shows the phase and token standings. Keep the hold action reachable by touch, Space, or Enter.
 - A result displays the round winner or a tie and whether the player placed a bid. The final screen shows the Piece and elimination outcomes, labels tied positions, and reveals remaining time in the table.
 - Keep screens usable at 360 px. Enlarge scores for TV mode. Use text to identify phase, connection, and winner. Respect reduced motion and keep controls at least 44 px tall.

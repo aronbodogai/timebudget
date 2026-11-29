@@ -3,6 +3,7 @@ import { createRoom, joinRoom, json, readJson, respond } from './api';
 import type { Env } from './env';
 import { fingerprint } from './identity';
 import { handleMcp, resourceMetadata } from './mcp';
+import { approveTvPairing, createTvPairing, redeemTvPairing } from './tv-pairing';
 
 export { Directory } from './directory';
 export { Room } from './room';
@@ -23,13 +24,17 @@ export default {
         return json({ rooms: rooms.filter(Boolean), time: Date.now() });
       }
       const owner = `ip:${await fingerprint(request.headers.get('CF-Connecting-IP') ?? 'local')}`;
+      if (request.method === 'POST' && pathname === '/api/tv-pairings') return await createTvPairing(env, owner);
+      const tvRequest = token.safeParse(/^\/api\/tv-pairings\/([^/]+)$/.exec(pathname)?.[1]);
+      if (request.method === 'POST' && tvRequest.success) return await redeemTvPairing(request, env, owner, tvRequest.data);
       if (pathname === '/api/rooms' && request.method === 'POST') {
         const input = createInput.safeParse(await readJson(request));
         return input.success ? respond(await createRoom(env, owner, input.data, null)) : respond({ ok: false, code: 'bad_input' });
       }
-      const [, rawCode, operation] = /^\/api\/rooms\/([^/]+)\/(join|socket|export)$/.exec(pathname) ?? [];
+      const [, rawCode, operation] = /^\/api\/rooms\/([^/]+)\/(join|socket|export|approve-tv)$/.exec(pathname) ?? [];
       const code = roomCode.safeParse(rawCode);
       if (!code.success) return respond({ ok: false, code: 'not_found' });
+      if (operation === 'approve-tv' && request.method === 'POST') return await approveTvPairing(request, env, owner, code.data);
       if (operation === 'join' && request.method === 'POST') {
         const input = joinInput.safeParse(await readJson(request));
         return input.success ? respond(await joinRoom(env, owner, code.data, input.data, null)) : respond({ ok: false, code: 'bad_input' });

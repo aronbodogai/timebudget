@@ -24,6 +24,17 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | tv | TV display | TV-kijelző |
 | tvCode | TV pairing code | TV párosítási kódja |
 | tvEntryHint | Enter the room code and the six-digit pairing code from the host. | Írd be a szobakódot és a házigazdától kapott hatjegyű párosítási kódot. |
+| tvScan | Scan this with the phone you’re using to host. | Olvasd be ezt a házigazdaként használt telefonoddal. |
+| tvQrAlt | QR code for TV pairing | A TV párosításához tartozó QR-kód |
+| tvQrLoading | Getting a QR code… | QR-kód előkészítése… |
+| tvQrWaiting | Waiting for the host to approve this TV. | A TV a házigazda jóváhagyására vár. |
+| tvQrExpired | This QR code is no longer valid. Get a new code on the TV. | Ez a QR-kód már nem érvényes. Kérj új kódot a tévén. |
+| tvQrRefresh | Get a new QR code | Új QR-kód kérése |
+| tvApprove | Approve TV | TV jóváhagyása |
+| tvApproveRoom | Connect this TV to room {code}? | Csatlakoztatod ezt a TV-t a(z) {code} szobához? |
+| tvApproveHostHint | Open this link in the same browser you used to create the room. | Abban a böngészőben nyisd meg ezt a linket, amelyben a szobát létrehoztad. |
+| tvApproved | TV approved. It will join automatically. | A TV jóváhagyva. Automatikusan csatlakozik. |
+| tvBackToRoom | Back to room | Vissza a szobába |
 | language | Language | Nyelv |
 | dark | Use dark theme | Sötét téma bekapcsolása |
 | light | Use light theme | Világos téma bekapcsolása |

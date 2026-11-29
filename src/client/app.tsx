@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { languages, type Language } from '../shared/game';
 import { languageNames, translator, type Translate } from '../shared/i18n';
 import type { Viewer } from '../shared/projection';
-import { roomCode, type ErrorCode, type Session } from '../shared/protocol';
+import { roomCode, token, type ErrorCode, type Session } from '../shared/protocol';
 import { RoomScreen } from './room-screen';
 import { RulesDialog, RulesWalkthrough } from './rules';
+import { TvApproval, TvPairing } from './tv-pairing';
 import pkg from '../../package.json';
 
 const repo = 'https://github.com/aronbodogai/timebudget';
@@ -14,11 +15,13 @@ const roomEntry = {
   tv: { path: '/tv', storage: 'tv-seat' },
 };
 
-function currentRoute(): { code: string; role: Viewer['role'] } {
-  const code = roomCode.safeParse(new URLSearchParams(location.search).get('room')?.toUpperCase()).data ?? '';
+function currentRoute(): { code: string; role: Viewer['role']; approval: string | null } {
+  const query = new URLSearchParams(location.search);
+  const code = roomCode.safeParse(query.get('room')?.toUpperCase()).data ?? '';
   const path = location.pathname.replace(/\/$/, '');
   const role = path === roomEntry.tv.path ? 'tv' : path === roomEntry.spectator.path ? 'spectator' : 'player';
-  return { code, role };
+  const approval = role === 'tv' ? token.safeParse(query.get('approve')).data ?? null : null;
+  return { code, role, approval };
 }
 
 const seatKey = (code: string, role: Viewer['role'] = 'player') => `${roomEntry[role].storage}.${code}`;
@@ -31,9 +34,9 @@ function save(key: string, value: string) {
   try { localStorage.setItem(`timebudget.${key}`, value); } catch { /* The game still works in this tab. */ }
 }
 
-function sessionFor({ code, role }: ReturnType<typeof currentRoute>): Session | null {
-  const token = code && read(seatKey(code, role));
-  return token ? { code, token } : null;
+function sessionFor({ code, role, approval }: ReturnType<typeof currentRoute>): Session | null {
+  const saved = !approval && code && read(seatKey(code, role));
+  return saved ? { code, token: saved } : null;
 }
 
 const startingLanguage = () => languages.find((language) => language === (read('language') ?? navigator.language.split('-')[0])) ?? 'en';
@@ -84,7 +87,7 @@ export function App() {
     setRoute(currentRoute());
     setIssue(null);
   };
-  const enter = (next: Session, role: Viewer['role'] = 'player') => {
+  const enter = useCallback((next: Session, role: Viewer['role'] = 'player') => {
     save(seatKey(next.code, role), next.token);
     if (role === 'player') {
       save('last', next.code);
@@ -93,10 +96,11 @@ export function App() {
     const url = new URL(roomEntry[role].path, location.href);
     url.searchParams.set('room', next.code);
     if (url.href !== location.href) history.pushState(null, '', url);
-    setRoute({ code: next.code, role });
+    setRoute({ code: next.code, role, approval: null });
     setSession(next);
     setIssue(null);
-  };
+  }, []);
+  const hostToken = route.approval && last && read(seatKey(last));
 
   return <div className="shell">
     <a className="skip-link" href="#main">{t('skipLink')}</a>
@@ -116,7 +120,8 @@ export function App() {
         </button>
       </div>
     </header>
-    {session ? <RoomScreen key={`${route.role}:${session.code}`} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
+    {route.approval ? <TvApproval key={route.approval} t={t} id={route.approval} host={hostToken ? { code: last, token: hostToken } : null} />
+      : session ? <RoomScreen key={`${route.role}:${session.code}`} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
       : <Home key={`${route.role}:${route.code}`} t={t} language={language} invited={route.code} entryRole={route.role} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
     <footer className="site-footer">
       <a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a>
@@ -166,7 +171,10 @@ function Home({ t, language, invited, entryRole, last, walkthroughPaused, onEnte
     <section className="home-copy">
       {viewerOnly ? <>
         <h1>{t(entryRole === 'tv' ? 'tv' : 'watch')}</h1>
-        {entryRole === 'tv' && <p className="lede">{t('tvEntryHint')}</p>}
+        {entryRole === 'tv' && <>
+          <TvPairing t={t} onEnter={onEnter} />
+          <p className="lede">{t('tvEntryHint')}</p>
+        </>}
       </> : <>
         <p className="eyebrow"><span aria-hidden="true" />{t('eyebrow')}</p>
         <h1>{t('headline')}</h1>

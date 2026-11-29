@@ -76,6 +76,7 @@ h1, h2, p, dd { margin: 0; }
 .viewer-entry { flex: 1; display: grid; place-items: center; padding-block: clamp(32px, 5vh, 72px); }
 .viewer-entry .home-copy { width: min(100%, 420px); }
 .viewer-entry .lede { margin-bottom: 24px; }
+.tv-pairing { display: grid; justify-items: center; gap: 12px; margin-bottom: 24px; text-align: center; }
 .home-copy { max-width: 540px; }
 .eyebrow { display: flex; align-items: center; gap: 9px; font-size: .875rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 760; color: var(--amber); }
 .eyebrow > span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
