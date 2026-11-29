@@ -8,9 +8,14 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | tagline | A game of timing and nerve. | Az időzítés és a bátorság játéka. |
 | eyebrow | LIVE MULTIPLAYER AUCTION | ÉLŐ TÖBBJÁTÉKOS AUKCIÓ |
 | headline | How long will you hold? | Meddig tartod nyomva? |
-| intro | You have ten minutes and nineteen rounds. Hold longer than everyone else to win the round. Spend wisely. | Tíz perced van tizenkilenc fordulóra. Aki a legtovább tartja nyomva, megnyeri a fordulót. Oszd be az idődet. |
+| intro | The default auction gives you ten minutes across nineteen rounds. Hold longer than everyone else to win the round. Spend wisely. | Az alapbeállítás tíz percet ad tizenkilenc fordulóra. Aki a legtovább tartja nyomva, megnyeri a fordulót. Oszd be az idődet. |
 | roundsLabel | Rounds | Forduló |
 | bankLabel | Starting bank | Kezdő időkeret |
+| minutes | Minutes | Perc |
+| seconds | Seconds | Másodperc |
+| roomFormat | Rounds {rounds} · Starting bank {time} | Fordulók száma {rounds} · Kezdő időkeret {time} |
+| saveSettings | Save settings | Beállítások mentése |
+| bankLimits | Enter a starting bank from one second to {max} minutes. | A kezdő időkeret egy másodperc és {max} perc közötti lehet. |
 | playersLabel | Players | Játékos |
 | create | Create a room | Szoba létrehozása |
 | join | Join a room | Csatlakozás |
@@ -68,6 +73,8 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | replaced | This seat is open on another tab. | Ez a hely egy másik lapon van megnyitva. |
 | retry | Reconnect | Újracsatlakozás |
 | round | Round {round} of {total} | {round}. forduló / {total} |
+| ready | Waiting for everyone | Várakozás minden játékosra |
+| waitForHolds | The countdown starts when everyone with time left is holding. | A visszaszámlálás akkor indul, amikor minden játékos, akinek maradt ideje, nyomva tartja a gombot. |
 | entry | Entry window | Beszállás |
 | bidding | Bidding | Licitálás |
 | result | Round result | A forduló eredménye |
@@ -137,9 +144,9 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | errors.no_time | You’re out of time. | Elfogyott az időd. |
 | errors.stale_round | That round has ended. | Ez a forduló véget ért. |
 | ex.s1 | Welcome to Time Budget. | Üdv a Time Budget játékban! |
-| ex.s2 | You begin with ten minutes of time. | Kezdéskor tíz perc áll rendelkezésedre. |
-| ex.s3 | There are nineteen rounds in the auction. | Az aukció tizenkilenc fordulóból áll. |
-| ex.s4 | To enter a round, press and hold the bid button. | A beszálláshoz nyomd meg és tartsd nyomva a licitgombot. |
+| ex.s2 | The default starting bank is ten minutes. | A kezdő időkeret alapértelmezés szerint tíz perc. |
+| ex.s3 | The default auction has nineteen rounds. | Az aukció alapértelmezés szerint tizenkilenc fordulóból áll. |
+| ex.s4 | Hold the bid button. The countdown starts when everyone with time left is holding. | Tartsd nyomva a licitgombot. A visszaszámlálás akkor indul, amikor minden játékos, akinek maradt ideje, nyomva tartja a gombot. |
 | ex.s5 | Release during the first five seconds to pass for free. | Ha az első öt másodpercben elengeded, időveszteség nélkül kimaradsz. |
 | ex.s6 | Keep holding to begin spending time from your bank. | Ha tovább nyomod, az időkereted fogyni kezd. |
 | ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |

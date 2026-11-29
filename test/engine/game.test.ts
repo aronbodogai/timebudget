@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { applyAction, createGame, GAME_LIMIT, nextDeadline, rules, standings, type Action, type Game } from '../../src/shared/game';
+import { applyAction, createGame, GAME_LIMIT, nextDeadline, rules, standings, type Action, type Game, type Rules } from '../../src/shared/game';
 import { project } from '../../src/shared/projection';
 
 const host = { role: 'player', seat: 's1' } as const;
@@ -15,7 +15,7 @@ function join(index: number, kind: 'human' | 'bot' | 'agent' = 'human'): Action 
   return { type: 'join', id: `s${index}`, name: `Player ${index}`, kind, at: 0 };
 }
 
-function lobby(count = 2, config = setup()) {
+function lobby(count = 2, config: Rules = setup()) {
   return Array.from({ length: count }, (_, index) => join(index + 1)).reduce(reduce, createGame(0, 's1', 'en', false, config));
 }
 
@@ -36,6 +36,32 @@ describe('concealed auction', () => {
     const configured = reduce(lobby(), { type: 'setup', language: 'ko', agentsAllowed: true, at: 0 });
     expect(configured.language).toBe('ko');
     expect(applyAction(configured, join(3, 'agent')).error).toBeUndefined();
+  });
+
+  it('replays lobby settings and waits for every funded human to hold before starting each countdown', () => {
+    const initial = createGame(1, 's1', 'en', false, { ...setup(), readyTogether: true });
+    const configured = [join(1), join(2), { type: 'setup', rounds: 2, bankMs: 1000, at: 0 } as const, join(3, 'bot')].reduce(reduce, initial);
+    expect(initial.rules.bankMs).toBe(2000);
+    expect(configured.rules.rounds).toBe(2);
+    expect(configured.players.map(({ bank }) => bank)).toEqual([1000, 1000, 1000]);
+    const started = reduce(configured, { type: 'start', at: 0 });
+    expect(applyAction(started, { type: 'setup', rounds: 3, at: 1 }).error).toBe('game_started');
+    expect(started.round).toMatchObject({ phase: 'ready', entryEndsAt: null });
+    const held = bid(started, 's1', 'press', 100).game;
+    const letGo = bid(held, 's1', 'release', 200).game;
+    const waiting = bid(letGo, 's2', 'press', 300).game;
+    expect(nextDeadline(waiting)).toBe(GAME_LIMIT);
+    expect(reduce(waiting, { type: 'tick', at: 5000 })).toBe(waiting);
+    const countdown = bid(waiting, 's1', 'press', 5100).game;
+    expect(countdown.round).toMatchObject({ phase: 'entry', entryEndsAt: 5600 });
+    const passed = bid(countdown, 's1', 'release', 5200).game;
+    expect(bid(passed, 's1', 'press', 5300).error).toBe('bid_closed');
+    const next = reduce(passed, { type: 'tick', at: 6800 });
+    expect(next.players.map(({ bank }) => bank)).toEqual([1000, 0, 1000]);
+    expect(next.round).toMatchObject({ number: 2, phase: 'ready', entryEndsAt: null });
+    expect(bid(next, 's2', 'press', 6850, 2).error).toBe('no_time');
+    expect(bid(next, 's1', 'press', 6900, 2).game.round).toMatchObject({ phase: 'entry', entryEndsAt: 7400 });
+    expect(reduce(waiting, { type: 'tick', at: GAME_LIMIT }).status).toBe('finished');
   });
 
   it('opts out before entry ends and spends exactly server-measured time once committed', () => {
@@ -133,10 +159,11 @@ describe('concealed auction', () => {
     expect(reduce(bidding, { type: 'tick', at: GAME_LIMIT }).players[0]?.bank).toBe(5);
   });
 
-  it('replays three seeded 16-seat games byte-for-byte below the engine settlement target', () => {
+  it('replays three legacy seeded 16-seat games byte-for-byte below the engine settlement target', () => {
     const started = performance.now();
+    const { readyTogether: _readyTogether, ...legacyRules } = rules;
     const hashes = [7, 930, 48483].map((seed) => {
-      const initial = createGame(seed, 's1', 'hu', false);
+      const initial = createGame(seed, 's1', 'hu', false, legacyRules);
       const log: Action[] = Array.from({ length: 16 }, (_, index) => join(index + 1, 'bot'));
       log.push({ type: 'start', at: 1 });
       let game = log.reduce(reduce, initial);

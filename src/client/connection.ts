@@ -69,6 +69,9 @@ export function useRoom(session: Session, onError: (code: ErrorCode) => void) {
         clearInterval(heartbeat);
         authenticated.current = false;
         if (closed) return;
+        if (currentView.current?.round?.phase === 'ready') {
+          for (const [number, intent] of pending.current) if (intent.type === 'press') pending.current.delete(number);
+        }
         if (code === 4001) return setStatus('replaced');
         if (code === 4004 || code === 1008 || (!currentView.current && failures >= 4)) return setStatus('expired');
         setStatus('connecting');

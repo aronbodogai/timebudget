@@ -66,7 +66,7 @@ describe('Durable Object transport', () => {
       second.send({ type: 'start', seq: 1 });
       await expect.poll(() => second.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
       first.send({ type: 'start', seq: 1 });
-      await expect.poll(() => view(publicView.frames)?.view.round?.phase).toBe('entry');
+      await expect.poll(() => view(publicView.frames)?.view.round?.phase).toBe('ready');
       const privateBoundary = [second.frames.length, publicView.frames.length];
       first.send({ type: 'press', seq: 2, round: 1 });
       await expect.poll(() => view(first.frames)?.view.mine?.bid).toBe('held');
@@ -80,8 +80,12 @@ describe('Durable Object transport', () => {
       first.socket.close();
       await evictDurableObject(room);
       const returned = await connect(host);
-      expect(view(returned.frames)).toMatchObject({ lastSeq: 2, view: { mine: { id: 's1', bid: 'held' } } });
-      returned.send({ type: 'release', seq: 3, round: 1 });
+      expect(view(returned.frames)).toMatchObject({ lastSeq: 2, view: { mine: { id: 's1', bid: 'idle' } } });
+      second.send({ type: 'press', seq: 2, round: 1 });
+      returned.send({ type: 'press', seq: 3, round: 1 });
+      await expect.poll(() => view(publicView.frames)?.view.round?.phase).toBe('entry');
+      returned.send({ type: 'release', seq: 4, round: 1 });
+      second.send({ type: 'release', seq: 3, round: 1 });
       await expect.poll(() => view(returned.frames)?.view.mine?.bid).toBe('out');
       expect(await runDurableObjectAlarm(room)).toBe(true);
       await expect.poll(() => view(publicView.frames)?.view.round?.phase, { timeout: 6500 }).toBe('result');

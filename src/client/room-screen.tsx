@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
-import { languages, MAX_PLAYERS, type Language } from '../shared/game';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MutableRefObject } from 'react';
+import { languages, MAX_BANK_MINUTES, MAX_PLAYERS, MAX_ROUNDS, type Language } from '../shared/game';
 import { languageNames, type Translate } from '../shared/i18n';
 import type { RoomView } from '../shared/projection';
 import type { ErrorCode, Session } from '../shared/protocol';
@@ -23,6 +23,7 @@ export function RoomScreen({ session, t, language, onLanguage, onLeave, onError 
   const roomLanguage = view?.language;
   useEffect(() => { if (roomLanguage) onLanguage(roomLanguage); }, [onLanguage, roomLanguage]);
   const connected = status === 'connected';
+  const format = view && t('roomFormat', { rounds: view.rules.rounds, time: timeDisplay(view.rules.bankMs, language) });
   const closeRules = () => {
     try { sessionStorage.setItem(`timebudget.rules.${session.code}`, 'yes'); } catch { /* In-memory dismissal still works. */ }
     setShowRules(false);
@@ -54,17 +55,18 @@ export function RoomScreen({ session, t, language, onLanguage, onLeave, onError 
           <h1>{t('lobby')}</h1>
           <div className="display-code" aria-label={t('code')}>{session.code}</div>
           <p className="lede">{t(view.host ? 'invite' : 'waiting')}</p>
+          <p className="small">{format}</p>
           {view.role !== 'tv' && <button className="secondary" onClick={() => setDialog('invite')}>{t('invite')}</button>}
           {view.host && <div className="host-controls">
             <div className="host-options">
               <button className="secondary" disabled={!connected || view.players.length >= MAX_PLAYERS} onClick={() => send({ type: 'add_bot', name: t('botName', { number: view.players.filter(({ kind }) => kind === 'bot').length + 1 }) })}>{t('addBot')}</button>
               <button className="secondary" disabled={!connected} onClick={() => { if (send({ type: 'pair_tv' })) setDialog('pairing'); }}>{t('pairing')}</button>
             </div>
-            <label>{t('language')}<select value={view.language} disabled={!connected} onChange={(event) => send({ type: 'setup', language: event.target.value as Language, agentsAllowed: view.agentsAllowed })}>
+            <label>{t('language')}<select value={view.language} disabled={!connected} onChange={(event) => send({ type: 'setup', language: event.target.value as Language })}>
               {languages.map((item) => <option key={item} value={item} lang={item}>{languageNames[item]}</option>)}
             </select></label>
-            <label className="toggle"><input type="checkbox" checked={view.agentsAllowed} disabled={!connected} onChange={(event) => send({ type: 'setup', language: view.language, agentsAllowed: event.target.checked })} />{t('agents')}</label>
-            <button className="primary full" disabled={!connected || view.players.length < 2} onClick={() => send({ type: 'start' })}>{t('start')}</button>
+            <label className="toggle"><input type="checkbox" checked={view.agentsAllowed} disabled={!connected} onChange={(event) => send({ type: 'setup', agentsAllowed: event.target.checked })} />{t('agents')}</label>
+            <AuctionSettings view={view} t={t} connected={connected} send={send} />
             {view.players.length < 2 && <p className="small">{t('needSeats')}</p>}
           </div>}
         </div> : view.status === 'finished' ? <div className="final-content">
@@ -83,12 +85,45 @@ export function RoomScreen({ session, t, language, onLanguage, onLeave, onError 
       <Scoreboard view={view} t={t} language={language} />
     </div>}
     <span className="sr-only" role="status">{notice}</span>
-    {view && view.role === 'player' && showRules && <RulesDialog t={t} language={language} gate close={closeRules} />}
+    {view && view.role === 'player' && showRules && <RulesDialog t={t} language={language} summary={format ?? undefined} gate close={closeRules} />}
     {dialog === 'invite' && <Invite code={session.code} t={t} close={() => setDialog(null)} />}
     {dialog === 'pairing' && <Dialog title={t('pairing')} closeLabel={t('close')} close={() => setDialog(null)}>
       <p>{t('pairingHint')}</p><output className="display-code" aria-live="polite">{pairing || '······'}</output><p className="small">{t('pairingExpired')}</p>
     </Dialog>}
   </main>;
+}
+
+function AuctionSettings({ view, t, connected, send }: {
+  view: RoomView; t: Translate; connected: boolean; send: (input: Input) => boolean;
+}) {
+  const [error, setError] = useState(false);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const rounds = Number(fields.get('rounds'));
+    const bankMs = (Number(fields.get('minutes')) * 60 + Number(fields.get('seconds'))) * 1000;
+    if (bankMs < 1000 || bankMs > MAX_BANK_MINUTES * 60_000) { setError(true); return; }
+    if (rounds !== view.rules.rounds || bankMs !== view.rules.bankMs) {
+      if (!send({ type: 'setup', rounds, bankMs })) return;
+    }
+    if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'start') send({ type: 'start' });
+  }
+
+  return <form className="auction-settings" onSubmit={submit} onChange={() => setError(false)}>
+    <div className="auction-settings-fields">
+      <label>{t('roundsLabel')}<input name="rounds" type="number" inputMode="numeric" min={1} max={MAX_ROUNDS} defaultValue={view.rules.rounds} disabled={!connected} required /></label>
+      <fieldset disabled={!connected}>
+        <legend>{t('bankLabel')}</legend>
+        <label>{t('minutes')}<input name="minutes" type="number" inputMode="numeric" min={0} max={MAX_BANK_MINUTES} defaultValue={Math.floor(view.rules.bankMs / 60_000)} required /></label>
+        <label>{t('seconds')}<input name="seconds" type="number" inputMode="numeric" min={0} max={59} defaultValue={Math.floor(view.rules.bankMs / 1000) % 60} required /></label>
+      </fieldset>
+    </div>
+    {error && <p className="small" role="alert">{t('bankLimits', { max: MAX_BANK_MINUTES })}</p>}
+    <div className="host-options">
+      <button type="submit" className="secondary" disabled={!connected}>{t('saveSettings')}</button>
+      <button type="submit" value="start" className="primary" disabled={!connected || view.players.length < 2}>{t('start')}</button>
+    </div>
+  </form>;
 }
 
 function Invite({ code, t, close }: { code: string; t: Translate; close: () => void }) {
@@ -143,10 +178,18 @@ function Auction({ t, language, view, offset, send, connected }: {
   const roundNumber = round?.number;
   const mine = view.mine;
   useEffect(() => {
+    if (round?.phase !== 'entry' && round?.phase !== 'result') return;
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 80);
     return () => clearInterval(timer);
-  }, []);
+  }, [round?.phase]);
   useEffect(() => { physical.current = null; setPressed(false); }, [roundNumber]);
+  useEffect(() => {
+    if (!connected && round?.phase === 'ready') {
+      physical.current = null;
+      setPressed(false);
+    }
+  }, [connected, round?.phase]);
   function end() {
     if (physical.current === null) return;
     const number = physical.current;
@@ -167,13 +210,15 @@ function Auction({ t, language, view, offset, send, connected }: {
   }, [send]);
   if (!round) return null;
   const serverTime = now + offset.current;
-  const entryRemaining = Math.min(view.rules.entryMs, Math.max(0, round.entryEndsAt - serverTime));
-  const active = mine?.bid === 'held' || pressed;
-  const canPress = connected && mine?.hasTime && mine.bid === 'idle' && entryRemaining > 0 && round.phase === 'entry';
+  const entryRemaining = round.entryEndsAt === null ? 0 : Math.min(view.rules.entryMs, Math.max(0, round.entryEndsAt - serverTime));
+  const active = mine?.hasTime && (mine.bid === 'held' || pressed);
+  const acceptingHolds = round.phase === 'ready' || (round.phase === 'entry' && entryRemaining > 0);
+  const canPress = connected && mine?.hasTime && mine.bid === 'idle' && acceptingHolds;
   const canStop = active && round.phase !== 'result';
   const winner = view.players.find(({ id }) => id === round.result?.winner);
-  const label = active ? (pressed ? (round.phase === 'entry' ? 'hold' : 'release') : 'resumeBid') : 'bidNow';
+  const label = active ? (pressed ? (round.phase === 'bidding' ? 'release' : 'hold') : 'resumeBid') : 'bidNow';
   const actionLabel = canPress || canStop ? label : mine?.hasTime ? 'waitingResult' : 'noTime';
+  const tone = mine?.hasTime ? active ? 'held' : 'available' : 'empty';
 
   function begin() {
     if (canPress && physical.current === null && roundNumber && send({ type: 'press', round: roundNumber })) {
@@ -195,14 +240,16 @@ function Auction({ t, language, view, offset, send, connected }: {
     </div> : <>
       {round.phase === 'entry' && <output className="entry-count" aria-label={t('entry')}>{timeDisplay(entryRemaining, language)}</output>}
       {mine ? <>
-        <button className={`bid-button${active ? ' holding' : ''}`} type="button" aria-disabled={!canPress && !canStop}
+        <button className="bid-button" data-state={tone} type="button" aria-disabled={!canPress && !canStop}
           onPointerDown={(event) => {
-            if (event.button !== 0) return;
+            if (event.button !== 0 || !event.isPrimary) return;
             event.preventDefault();
             if (canStop && !pressed && roundNumber) { send({ type: 'release', round: roundNumber }); return; }
             if (canPress) { event.currentTarget.setPointerCapture(event.pointerId); begin(); }
           }}
-          onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onContextMenu={(event) => event.preventDefault()}
+          onPointerUp={(event) => { if (event.isPrimary) end(); }}
+          onPointerCancel={(event) => { if (event.isPrimary) end(); }}
+          onLostPointerCapture={end} onContextMenu={(event) => event.preventDefault()}
           onKeyDown={(event) => {
             if (event.key !== ' ' && event.key !== 'Enter') return;
             event.preventDefault();
@@ -215,8 +262,8 @@ function Auction({ t, language, view, offset, send, connected }: {
           onClick={(event) => { if (event.detail === 0) { if (physical.current !== null) end(); else if (canStop && roundNumber) send({ type: 'release', round: roundNumber }); else begin(); } }}>
           <span className="bid-action">{t(actionLabel)}</span>
         </button>
-        <p className="bid-help">{t(round.phase === 'entry' ? active ? 'freeExit' : 'stay' : 'bidDetails')}</p>
-      </> : <div className="watch-view"><span aria-hidden="true">◷</span><p>{t('waitingResult')}</p></div>}
+        {mine.hasTime && <p className="bid-help">{t(round.phase === 'ready' ? 'waitForHolds' : round.phase === 'entry' ? active ? 'freeExit' : 'stay' : 'bidDetails')}</p>}
+      </> : <div className="watch-view"><span aria-hidden="true">◷</span><p>{t(round.phase === 'ready' ? 'waitForHolds' : 'waitingResult')}</p></div>}
     </>}
   </div>;
 }

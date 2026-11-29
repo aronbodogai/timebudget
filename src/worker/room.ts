@@ -174,6 +174,14 @@ export class Room extends DurableObject<Env> {
     if (result.game !== record.game) this.saveGame(record, result.game, action);
   }
 
+  private cancelReadyHold(record: RoomRecord, seat: string, at: number) {
+    const round = record.game.round;
+    if (round?.phase !== 'ready' || !round.bids.some((bid) => bid.id === seat)) return;
+    const action: Action = { type: 'release', id: seat, round: round.number, at };
+    const result = applyAction(record.game, action);
+    if (result.game !== record.game) this.saveGame(record, result.game, action);
+  }
+
   private saveGame(record: RoomRecord, game: Game, action: Action) {
     const previous = record.game;
     record.game = game;
@@ -211,7 +219,9 @@ export class Room extends DurableObject<Env> {
     const action: Action = message.type === 'add_bot'
       ? { type: 'join', kind: 'bot', id: `s${record.game.players.length + 1}`, name: message.name, at }
       : isBid ? { type: message.type, id: actor.seat, round: message.round, at }
-        : message.type === 'setup' ? { type: 'setup', language: message.language, agentsAllowed: message.agentsAllowed, at }
+        : message.type === 'setup' ? {
+          type: 'setup', language: message.language, agentsAllowed: message.agentsAllowed, rounds: message.rounds, bankMs: message.bankMs, at,
+        }
           : { type: 'start', at };
     const result = applyAction(record.game, action);
     if (result.error) return reject(result.error);
@@ -263,7 +273,9 @@ export class Room extends DurableObject<Env> {
       }
       attachment.seat = credential.seat;
       socket.serializeAttachment(attachment);
-      this.tick(record, Date.now());
+      const connectedAt = Date.now();
+      this.tick(record, connectedAt);
+      this.cancelReadyHold(record, credential.seat, connectedAt);
       this.sendView(socket, socket.deserializeAttachment() as Attachment, record, credential);
       return;
     }
@@ -282,6 +294,12 @@ export class Room extends DurableObject<Env> {
   }
 
   webSocketClose(socket: WebSocket, code: number) {
+    const { seat } = socket.deserializeAttachment() as Attachment;
+    if (seat && !this.ctx.getWebSockets().some((other) => other !== socket && other.readyState === WebSocket.OPEN
+      && (other.deserializeAttachment() as Attachment).seat === seat)) {
+      const record = this.load();
+      if (record) this.cancelReadyHold(record, seat, Date.now());
+    }
     socket.close(code === 1005 || code === 1006 || code === 1015 ? 1000 : code);
   }
 

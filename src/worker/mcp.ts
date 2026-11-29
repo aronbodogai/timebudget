@@ -28,7 +28,7 @@ const descriptions: Record<keyof typeof tools, string> = {
   join_room: 'Join a room as a labelled agent player or viewer.',
   read_view: 'Read the room using this seat’s private projection.',
   wait_for_change: 'Wait for this seat’s view version to change or for 25 seconds.',
-  setup: 'Change lobby language and agent access as the host.',
+  setup: 'Change lobby language, agent access, round count, or starting bank in milliseconds as the host.',
   add_bot: 'Add a bot seat in the lobby as the host.',
   start: 'Start the auction as the host.',
   press: 'Hold the concealed bid button in the current entry window.',
