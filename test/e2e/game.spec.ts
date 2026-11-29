@@ -10,7 +10,7 @@ function track(page: Page) {
   return frames;
 }
 
-test('keeps the Time Bank controls and round markers visible across breakpoints', async ({ page }) => {
+test('keeps the Time Bank controls visible and jumps to the selected narration section', async ({ page }) => {
   await page.goto('/');
   const bank = page.locator('.hero-instrument');
   await expect(bank).toBeVisible();
@@ -43,7 +43,19 @@ test('keeps the Time Bank controls and round markers visible across breakpoints'
   await expect(audio).toHaveJSProperty('muted', true);
   await bank.getByRole('button', { name: 'Unmute rules narration' }).click();
   await expect(volume).toHaveValue('37');
-  await play.click();
+  const sections = bank.getByRole('group', { name: 'Rules walkthrough sections' });
+  await expect(sections.getByRole('button')).toHaveCount(10);
+  const sectionSix = sections.getByRole('button', { name: /^Section 6\./ });
+  await sectionSix.click();
+  await expect(sectionSix).toHaveAttribute('aria-current', 'step');
+  await expect(bank.locator('.rules-caption')).toHaveText('Keep holding to begin spending time from your bank.');
+  await expect(audio).toHaveAttribute('src', /\/s6\.mp3/);
+  await expect(audio).toHaveJSProperty('paused', false);
+  const sectionThree = sections.getByRole('button', { name: /^Section 3\./ });
+  await sectionThree.press('Enter');
+  await expect(sectionThree).toHaveAttribute('aria-current', 'step');
+  await expect(bank.locator('.rules-caption')).toHaveText('There are nineteen rounds in the auction.');
+  await expect(audio).toHaveAttribute('src', /\/s3\.mp3/);
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

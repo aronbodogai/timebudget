@@ -85,6 +85,8 @@
   "muteRules": "A narráció némítása",
   "unmuteRules": "A narráció némításának feloldása",
   "rulesVolume": "A narráció hangereje",
+  "rulesSections": "A játékszabályok részei",
+  "rulesSection": "{section}. rész. {caption}",
   "rulesNarrationTitle": "A játékszabályok angol narrációja · elevenlabs.io",
   "source": "A The Devil’s Plan: Death Room című műsor időaukciója ihlette.",
   "notice": "Ebből a böngészőből visszatérhetsz a helyedre.",

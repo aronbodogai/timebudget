@@ -90,6 +90,8 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | muteRules | Mute rules narration | A narráció némítása |
 | unmuteRules | Unmute rules narration | A narráció némításának feloldása |
 | rulesVolume | Rules narration volume | A narráció hangereje |
+| rulesSections | Rules walkthrough sections | A játékszabályok részei |
+| rulesSection | Section {section}. {caption} | {section}. rész. {caption} |
 | rulesNarrationTitle | Rules narration · elevenlabs.io | A játékszabályok angol narrációja · elevenlabs.io |
 | source | Inspired by the time auction in The Devil’s Plan: Death Room. | A The Devil’s Plan: Death Room című műsor időaukciója ihlette. |
 | notice | You can return to your seat from this browser. | Ebből a böngészőből visszatérhetsz a helyedre. |

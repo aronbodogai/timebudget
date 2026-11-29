@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+- Make each Time Bank walkthrough marker jump to the start of its corresponding narration section and play it.
 - Open TV pairing directly at `/tv`. Keep the room code in the URL after pairing so the TV can reconnect after reloading. Store TV and player credentials separately so both can join the same room from one browser.
 
 ## 2026-11-28

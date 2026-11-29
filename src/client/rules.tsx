@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { rules, type Language } from '../shared/game';
+import type { Language } from '../shared/game';
 import { captions, type Translate } from '../shared/i18n';
 
 export function Dialog({ title, closeLabel, close, children }: { title: string; closeLabel: string; close?: (() => void) | undefined; children: ReactNode }) {
@@ -114,7 +114,7 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
     };
   }, []);
 
-  function start(index: number, delay?: number) {
+  function start(index: number, { delay, restart = false }: { delay?: number | undefined; restart?: boolean } = {}) {
     clearTimeout(timer.current);
     timer.current = undefined;
     const run = ++playback.current;
@@ -140,7 +140,7 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
       sound.onended = next;
       sound.onerror = fallback;
       if (sound.getAttribute('src') !== url) sound.src = url;
-      else if (sound.ended || ended) sound.currentTime = 0;
+      else if (restart || sound.ended || ended) sound.currentTime = 0;
       void sound.play().catch(fallback);
     } else fallback();
   }
@@ -150,7 +150,12 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
     onStart?.();
     const delay = remaining.current;
     remaining.current = undefined;
-    start(ended ? 0 : scene, delay);
+    start(ended ? 0 : scene, { delay });
+  }
+
+  function goToSection(index: number) {
+    remaining.current = undefined;
+    start(index, { restart: true });
   }
 
   function changeVolume(value: number) {
@@ -187,9 +192,16 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
         <div className="dial-marks" /><div className="dial-arc" /><div className="dial-axis" />
         <div className="dial-core">{scene < 2 && <span>{t('bankLabel')}</span>}<b>{scene === 0 ? '10:00' : artwork[scene]}</b><i /></div>
       </div>
-      <div className="instrument-foot" aria-hidden="true"><div className="round-track" style={{ '--count': rules.rounds } as CSSProperties}>
-        {Array.from({ length: rules.rounds }, (_, index) => <i key={index} className={index === 0 ? 'current' : ''} />)}
-      </div><div><span>01</span><span>19</span></div></div>
+      <div className="instrument-foot">
+        <div className="scene-track" role="group" aria-label={t('rulesSections')} style={{ '--count': captions.length } as CSSProperties}>
+          {captions.map((key, index) => {
+            const label = t('rulesSection', { section: index + 1, caption: t(key) });
+            return <button key={key} type="button" aria-current={index === scene ? 'step' : undefined}
+              aria-label={label} title={label} onClick={() => goToSection(index)} />;
+          })}
+        </div>
+        <div aria-hidden="true"><span>{String(scene + 1).padStart(2, '0')}</span><span>{captions.length}</span></div>
+      </div>
       {caption}
     </> : <>
       <div className="lesson-art" aria-hidden="true">{artwork[scene]}</div>
