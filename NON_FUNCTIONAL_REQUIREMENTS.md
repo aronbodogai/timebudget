@@ -47,6 +47,7 @@ Adapted from the imported Mystery Stock Market requirements for the Time Budget 
 | NFR-UX-4 | A new player understands the game in ≤ 2 minutes. Offer a rules video and written rules when entering. | Observe a first-time player on a phone. |
 | NFR-UX-5 | Pop-ups support Close, Escape, and click outside. The one-time rules gate uses its acknowledgement button. | Test each dialog. |
 | NFR-UX-6 | Interactive touch targets measure ≥ 44×44 px | Measure on phone layouts. |
+| NFR-UX-7 | The same-origin browser favicon uses a transparent background and remains legible on light and dark browser tabs. Include 16, 32, and 48 px sizes. | Decode the icon from the live page, inspect transparency at each size, and preview it on light and dark surfaces. |
 | NFR-L10N-1 | All UI strings have entries in the type-checked English (`en`) and Hungarian (`hu`) catalogs | Typecheck a missing translation key. |
 | NFR-L10N-2 | Room events and errors use codes and params | Protocol review. |
 | NFR-L10N-3 | Each rule caption conveys the same information in English and Hungarian | Compare the two caption catalogs. |
