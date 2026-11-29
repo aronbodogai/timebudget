@@ -17,3 +17,7 @@
 - Put the Time Bank playback controls above the dial. Show the Play, Pause, or Restart label next to its icon.
 - Use Cloudflare Workers Builds for production pushes to `main`. GitHub Actions runs the required quality checks before pull requests can merge.
 - Auto-merge pull requests once the required checks pass unless the owner asks to hold a release. Verify the Cloudflare deployment afterward.
+
+## 2026-11-29
+
+- Use the Time Budget amber stopwatch on a dark tile for the browser favicon.
