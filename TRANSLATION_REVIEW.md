@@ -23,6 +23,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | play | Play | Játékos |
 | tv | TV display | TV-kijelző |
 | tvCode | TV pairing code | TV párosítási kódja |
+| tvEntryHint | Enter the room code and the six-digit pairing code from the host. | Írd be a szobakódot és a házigazdától kapott hatjegyű párosítási kódot. |
 | language | Language | Nyelv |
 | dark | Use dark theme | Sötét téma bekapcsolása |
 | light | Use light theme | Világos téma bekapcsolása |
@@ -39,7 +40,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | copied | Invite link copied. | A meghívólink a vágólapra került. |
 | qr | QR code to join room {code} | QR-kód a(z) {code} szobához |
 | pairing | Pair a TV | TV párosítása |
-| pairingHint | Choose TV display on that device and enter this pairing code. | A másik eszközön válaszd a TV-kijelzőt, majd írd be ezt a párosítási kódot. |
+| pairingHint | Open /tv on the TV and enter the room code and this pairing code. | Nyisd meg a /tv oldalt a tévén, majd írd be a szobakódot és ezt a párosítási kódot. |
 | pairingExpired | The pairing code is valid for ten minutes. | A párosítási kód tíz percig érvényes. |
 | addBot | Add bot | Bot hozzáadása |
 | botName | Bot {number} | {number}. bot |

@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-29
+
+- Open TV pairing directly at `/tv`. Keep the room code in the URL after pairing so the TV can reconnect after reloading. Store TV and player credentials separately so both can join the same room from one browser.
+
 ## 2026-11-28
 
 - Keep the user's 19 rounds and 10-minute starting bank for production. A round begins with a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release passes for free and ends that player's entry for this round.
