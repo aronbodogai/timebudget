@@ -6,7 +6,12 @@ const windows = {
   join: { limit: 10, duration: 60_000 },
   socket: { limit: 120, duration: 60_000 },
   agent: { limit: 20, duration: 1_000 },
+  tvPairing: { limit: 20, duration: 60_000 },
+  tvStatus: { limit: 180, duration: 60_000 },
 } as const;
+
+type TvRequest = { proof: string; expires: number; room: string | null };
+const tvRequestKey = 'tv-request';
 
 export class Directory extends DurableObject<Env> {
   private sql = this.ctx.storage.sql;
@@ -42,5 +47,27 @@ export class Directory extends DurableObject<Env> {
 
   list() {
     return this.sql.exec<{ code: string }>('SELECT code FROM rooms WHERE expires > ?', Date.now()).toArray();
+  }
+
+  async createTvRequest(proof: string, expires: number) {
+    await this.ctx.storage.setAlarm(expires);
+    this.ctx.storage.kv.put<TvRequest>(tvRequestKey, { proof, expires, room: null });
+  }
+
+  approveTvRequest(room: string) {
+    const request = this.ctx.storage.kv.get<TvRequest>(tvRequestKey);
+    if (!request || request.expires <= Date.now() || (request.room && request.room !== room)) return false;
+    this.ctx.storage.kv.put(tvRequestKey, { ...request, room });
+    return true;
+  }
+
+  readTvRequest(proof: string) {
+    const request = this.ctx.storage.kv.get<TvRequest>(tvRequestKey);
+    if (!request || request.expires <= Date.now() || request.proof !== proof) return null;
+    return { room: request.room };
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
   }
 }

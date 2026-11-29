@@ -4,8 +4,8 @@ import type { Session, ServerMessage } from '../../src/shared/protocol';
 import type { Env } from '../../src/worker/env';
 
 const bindings = env as unknown as Env;
-const post = (path: string, body: unknown) => SELF.fetch(`http://localhost${path}`, {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+const post = (path: string, body: unknown, secret?: string) => SELF.fetch(`http://localhost${path}`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...(secret ? { Authorization: `Bearer ${secret}` } : {}) }, body: JSON.stringify(body),
 });
 
 async function seat(response: Response) {
@@ -28,6 +28,33 @@ async function connect(session: Session) {
 const view = (frames: ServerMessage[]) => frames.filter((frame) => frame.type === 'view').at(-1);
 
 describe('Durable Object transport', () => {
+  it('requires the room host to approve the TV request and redeems it consistently across retries', async () => {
+    const host = await seat(await post('/api/rooms', { name: 'Host', language: 'en', agentsAllowed: false }));
+    const guest = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Guest', role: 'player' }));
+    const qr = await post('/api/tv-pairings', {});
+    expect(qr.status).toBe(200);
+    const { data: { id, token } } = await qr.json() as { data: { id: string; token: string } };
+    const status = `/api/tv-pairings/${id}`;
+    const approve = `/api/rooms/${host.code}/approve-tv`;
+
+    expect(await (await post(status, {}, token)).json()).toMatchObject({ ok: true, data: { room: null } });
+    expect((await post(approve, { id }, guest.token)).status).toBe(403);
+    expect((await post(approve, { id }, host.token)).status).toBe(200);
+    await evictDurableObject(bindings.DIRECTORY.getByName(`tv-request:${id}`));
+    expect(await (await post(status, {}, guest.token)).json()).toEqual({ ok: false, code: 'pair_invalid' });
+    for (const response of await Promise.all([post(status, {}, token), post(status, {}, token)])) {
+      expect(await response.json()).toEqual({ ok: true, data: { room: host.code } });
+    }
+    const tv = await connect({ code: host.code, token });
+    try {
+      expect(view(tv.frames)?.view).toMatchObject({ role: 'tv', mine: null, players: [{ name: 'Host' }, { name: 'Guest' }] });
+      const room = bindings.ROOMS.getByName(host.code);
+      const snapshot = await runInDurableObject(room, (_instance, state) => state.storage.sql.exec<{ data: string }>('SELECT data FROM snapshot').one().data);
+      const { credentials } = JSON.parse(snapshot) as { credentials: { role: string }[] };
+      expect(credentials.filter(({ role }) => role === 'tv')).toHaveLength(1);
+    } finally { tv.socket.close(); }
+  });
+
   it('persists bids and sequence numbers, suppresses private frames, and settles on alarms', async () => {
     const host = await seat(await post('/api/rooms', { name: 'Host', language: 'en', agentsAllowed: false }));
     const guest = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Guest', role: 'player' }));

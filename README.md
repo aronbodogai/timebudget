@@ -1,6 +1,6 @@
 # Time Budget
 
-Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated.
+Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated. Remaining time breaks ties. If that is equal too, a tied round awards no token, and a tied final position awards no Piece or elimination.
 
 ## Local play
 
@@ -11,7 +11,7 @@ npm run dev
 
 Use Node 24.16.0 and open `http://localhost:5173`. For a party on your own LAN, run `npm run dev -- --host` and open the printed LAN URL on the host device before generating a QR code. Permit port 5173 on the private network while playing. Stop the dev server afterward.
 
-Create a room, share its link or QR code, and start with at least two seats. Add bots to play from one browser. Use **Pair a TV** in the lobby to generate a short-lived code. Open `/tv` on the TV and enter the room code and pairing code. Keep the same browser and room link to resume your seat.
+Create a room, share its link or QR code, and start with at least two seats. Add bots to play from one browser. Open `/tv` on the TV, scan its QR code with the host's phone, and approve it in the browser where the host created the room. You can also use **Pair a TV** in the lobby to generate a six-digit code and enter it on the TV along with the room code. Keep the same browser and room link to resume your seat.
 
 Choose **Spectate** when joining or open `/watch?room=CODE` to observe a room with its code. Observers see each player's remaining time after each round.
 

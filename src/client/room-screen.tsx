@@ -71,8 +71,8 @@ export function RoomScreen({ session, t, language, onLanguage, onLeave, onError 
           <p className="eyebrow"><span aria-hidden="true" />{t('round', { round: view.round?.number ?? view.rules.rounds, total: view.rules.rounds })}</p>
           <h1>{t('complete')}</h1>
           <div className="outcomes">
-            <div><span>{t('piece')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.piece)?.name}</strong></div>
-            <div><span>{t('eliminated')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.eliminated)?.name}</strong></div>
+            <div><span>{t(view.outcome?.piece ? 'piece' : 'pieceUnawarded')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.piece)?.name ?? t('tie')}</strong></div>
+            <div><span>{t(view.outcome?.eliminated ? 'eliminated' : 'noElimination')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.eliminated)?.name ?? t('tie')}</strong></div>
           </div>
           <div className="host-options">
             {view.host && <button className="secondary" onClick={() => void download()}>{t('replay')}</button>}
@@ -189,7 +189,7 @@ function Auction({ t, language, view, offset, send, connected }: {
     </div>
     <h1>{t(round.phase)}</h1>
     {round.phase === 'result' ? <div className="round-summary" role="status">
-      <strong>{winner ? t('winner', { name: winner.name }) : t('noWinner')}</strong>
+      <strong>{winner ? t('winner', { name: winner.name }) : t(round.result?.tied ? 'roundTie' : 'noWinner')}</strong>
       {mine && <p>{t(mine.bid === 'done' ? 'bidPlaced' : 'skipped')}</p>}
       {round.resultEndsAt && <p className="small">{t('nextRound', { time: timeDisplay(round.resultEndsAt - serverTime, language) })}</p>}
     </div> : <>

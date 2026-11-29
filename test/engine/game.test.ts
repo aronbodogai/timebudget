@@ -85,7 +85,7 @@ describe('concealed auction', () => {
     expect(project(game, tv).outcome).toEqual({ piece: 's1', eliminated: 's2' });
   });
 
-  it('ranks players by token count, then time, then seeded order', () => {
+  it('ranks players by token count and breaks unequal bids and scores by remaining time', () => {
     const game = lobby(4);
     Object.assign(game.players[0]!, { tokens: 1, bank: 900 });
     Object.assign(game.players[1]!, { tokens: 2, bank: 50 });
@@ -94,6 +94,7 @@ describe('concealed auction', () => {
     const order = standings(game).map(({ id }) => id);
     expect(order.slice(0, 2)).toEqual(['s2', 's1']);
     expect(order.toSorted()).toEqual(['s1', 's2', 's3', 's4']);
+    expect(project({ ...game, status: 'finished' }, tv).outcome).toEqual({ piece: 's2', eliminated: null });
     const bidding = reduce(lobby(3, setup(1)), { type: 'start', at: 0 });
     bidding.players[0]!.bank = 1000;
     const both = bid(bid(bidding, 's1', 'press', 1).game, 's2', 'press', 2).game;
@@ -101,6 +102,25 @@ describe('concealed auction', () => {
     const waiting = bid(bid(entered, 's1', 'release', 700).game, 's2', 'release', 700).game;
     const settled = reduce(waiting, { type: 'tick', at: 800 });
     expect(settled.history[0]?.winner).toBe('s2');
+  });
+
+  it('keeps equal bids and equal remaining time tied without awarding a token or deciding a final position', () => {
+    const started = reduce(lobby(2, setup(1)), { type: 'start', at: 0 });
+    const both = bid(bid(started, 's1', 'press', 1).game, 's2', 'press', 2).game;
+    const entered = reduce(both, { type: 'tick', at: 500 });
+    const released = bid(bid(entered, 's1', 'release', 700).game, 's2', 'release', 700).game;
+    const settled = reduce(released, { type: 'tick', at: 800 });
+    expect(settled.players.map(({ bank, tokens }) => ({ bank, tokens }))).toEqual([
+      { bank: 1800, tokens: 0 }, { bank: 1800, tokens: 0 },
+    ]);
+    expect(project(settled, tv)).toMatchObject({
+      status: 'finished',
+      history: [{ round: 1, winner: null, tied: true }],
+      outcome: { piece: null, eliminated: null },
+    });
+    const tiedLeaders = lobby(3);
+    tiedLeaders.players[0]!.tokens = tiedLeaders.players[1]!.tokens = 1;
+    expect(project({ ...tiedLeaders, status: 'finished' }, tv).outcome).toEqual({ piece: null, eliminated: 's3' });
   });
 
   it('honors the four-hour limit during every phase', () => {

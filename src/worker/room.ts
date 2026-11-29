@@ -8,6 +8,7 @@ import { fingerprint, makeToken } from './identity';
 
 const RESULTS_LIFETIME = 24 * 60 * 60 * 1000;
 const PAIRING_LIFETIME = 10 * 60 * 1000;
+const TV_LIMIT = 4;
 
 interface Credential extends Viewer {
   hash: string;
@@ -96,7 +97,7 @@ export class Room extends DurableObject<Env> {
     if (!record || at >= record.expires) return reject('not_found');
     if (data.role === 'tv' && (!record.pairing || record.pairing.code !== data.pairing || at >= record.pairing.expires)) return reject('pair_invalid');
     const viewerCount = record.credentials.filter((credential) => credential.role === data.role).length;
-    if ((data.role === 'tv' && viewerCount >= 4) || (data.role === 'spectator' && viewerCount >= 8)) return reject('viewer_full');
+    if ((data.role === 'tv' && viewerCount >= TV_LIMIT) || (data.role === 'spectator' && viewerCount >= 8)) return reject('viewer_full');
     const id = data.role === 'player' ? `s${record.game.players.length + 1}` : `${data.role}${viewerCount + 1}`;
     const action: Action | undefined = data.role === 'player'
       ? { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at }
@@ -106,11 +107,33 @@ export class Room extends DurableObject<Env> {
       if (result.error) return reject(result.error);
       record.game = result.game;
     }
-    record.credentials.push({ hash, seat: id, role: data.role, principal, lastSeq: 0 });
+    this.addCredential(record, { hash, seat: id, role: data.role, principal, lastSeq: 0 }, action);
+    return { ok: true, data: { code: record.code, token: secret } };
+  }
+
+  async checkTvHost(secret: string): Promise<Reply<null>> {
+    const hash = await fingerprint(secret);
+    const record = this.load();
+    if (!record || Date.now() >= record.expires) return reject('not_found');
+    if (!record.credentials.some((actor) => actor.hash === hash && actor.seat === record.game.host && actor.principal === null)) return reject('forbidden');
+    return { ok: true, data: null };
+  }
+
+  joinApprovedTv(hash: string): Reply<null> {
+    const record = this.load();
+    if (!record || Date.now() >= record.expires) return reject('not_found');
+    const tvs = record.credentials.filter(({ role }) => role === 'tv');
+    if (tvs.some((tv) => tv.hash === hash)) return { ok: true, data: null };
+    if (tvs.length >= TV_LIMIT) return reject('viewer_full');
+    this.addCredential(record, { hash, seat: `tv${tvs.length + 1}`, role: 'tv', principal: null, lastSeq: 0 });
+    return { ok: true, data: null };
+  }
+
+  private addCredential(record: RoomRecord, credential: Credential, action?: Action) {
+    record.credentials.push(credential);
     this.persist(record, action);
     this.log(record, 'join');
     this.publish(record);
-    return { ok: true, data: { code: record.code, token: secret } };
   }
 
   fetch(request: Request) {

@@ -154,6 +154,8 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
     await expect(host.getByText('Earns 1 Piece')).toBeVisible();
+    await expect(host.getByText('No elimination')).toBeVisible();
+    if (process.env.UI_REVIEW) await host.screenshot({ path: '.wrangler/ui-review/final-tie.png' });
     await expect(host.locator('.outcomes').getByText('Mina', { exact: true })).toBeVisible();
     const downloaded = host.waitForEvent('download');
     await host.getByRole('button', { name: 'Download replay' }).click();

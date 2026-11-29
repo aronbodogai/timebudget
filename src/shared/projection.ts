@@ -1,4 +1,4 @@
-import { type Game, standings } from './game';
+import { finalOutcome, type Game, standings } from './game';
 
 export interface Viewer {
   role: 'player' | 'spectator' | 'tv';
@@ -45,7 +45,7 @@ export function project(game: Game, viewer: Viewer) {
       result: round.result ?? null,
     } : null,
     history: game.history,
-    outcome: final ? { piece: final[0]?.id ?? null, eliminated: final.at(-1)?.id ?? null } : null,
+    outcome: final ? finalOutcome(final) : null,
   };
 }
 

@@ -24,6 +24,17 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | tv | TV display | TV-kijelző |
 | tvCode | TV pairing code | TV párosítási kódja |
 | tvEntryHint | Enter the room code and the six-digit pairing code from the host. | Írd be a szobakódot és a házigazdától kapott hatjegyű párosítási kódot. |
+| tvScan | Scan this with the phone you’re using to host. | Olvasd be ezt a házigazdaként használt telefonoddal. |
+| tvQrAlt | QR code for TV pairing | A TV párosításához tartozó QR-kód |
+| tvQrLoading | Getting a QR code… | QR-kód előkészítése… |
+| tvQrWaiting | Waiting for the host to approve this TV. | A TV a házigazda jóváhagyására vár. |
+| tvQrExpired | This QR code is no longer valid. Get a new code on the TV. | Ez a QR-kód már nem érvényes. Kérj új kódot a tévén. |
+| tvQrRefresh | Get a new QR code | Új QR-kód kérése |
+| tvApprove | Approve TV | TV jóváhagyása |
+| tvApproveRoom | Connect this TV to room {code}? | Csatlakoztatod ezt a TV-t a(z) {code} szobához? |
+| tvApproveHostHint | Open this link in the same browser you used to create the room. | Abban a böngészőben nyisd meg ezt a linket, amelyben a szobát létrehoztad. |
+| tvApproved | TV approved. It will join automatically. | A TV jóváhagyva. Automatikusan csatlakozik. |
+| tvBackToRoom | Back to room | Vissza a szobába |
 | language | Language | Nyelv |
 | dark | Use dark theme | Sötét téma bekapcsolása |
 | light | Use light theme | Világos téma bekapcsolása |
@@ -75,11 +86,15 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | nextRound | Next round in {time} | Következő forduló {time} múlva |
 | winner | {name} wins the round. | {name} nyerte a fordulót. |
 | noWinner | No bid this round. | Ebben a fordulóban nem volt licit. |
+| roundTie | This round ends in a tie. No token is awarded. | A forduló döntetlennel zárult. Senki sem kap zsetont. |
+| tie | Tie | Döntetlen |
 | token | Victory tokens | Győzelmi zseton |
 | tablePlayer | Player | Játékos |
 | complete | Auction complete | Az aukció véget ért |
 | piece | Earns 1 Piece | 1 játékelemet nyer |
+| pieceUnawarded | No Piece awarded | Senki sem nyer játékelemet |
 | eliminated | Eliminated | Kiesett |
+| noElimination | No elimination | Nincs kieső |
 | timeLeft | Time left | Hátralévő idő |
 | replay | Download replay | Visszajátszás letöltése |
 | home | Back to home | Vissza a kezdőlapra |
@@ -130,4 +145,4 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |
 | ex.s8 | The longest bid wins a victory token. Bids stay private. | A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak. |
 | ex.s9 | The most tokens earns a Piece. The fewest tokens means elimination. | A legtöbb zseton egy játékelemet ér. A legkevesebb zsetonnal kiesel. |
-| ex.s10 | Remaining time breaks ties. If that ties too, the game uses a seeded draw. | Zsetonegyenlőségnél a hátralévő idő dönt. Ha ez is egyenlő, a játék rögzített véletlenmag alapján sorsol. |
+| ex.s10 | Remaining time breaks ties. If that is equal too, the result is a tie. | Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény. |

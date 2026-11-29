@@ -41,7 +41,7 @@ export const errors = z.enum([
 export const sessionSchema = z.strictObject({ code: roomCode, token });
 export type Session = z.infer<typeof sessionSchema>;
 
-const roundResult = z.strictObject({ round, winner: z.string().nullable() });
+const roundResult = z.strictObject({ round, winner: z.string().nullable(), tied: z.literal(true).optional() });
 const ms = z.number().int().nonnegative();
 export const viewSchema = z.strictObject({
   version: z.string(),
