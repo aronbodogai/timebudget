@@ -85,6 +85,8 @@
   "muteRules": "Mute rules narration",
   "unmuteRules": "Unmute rules narration",
   "rulesVolume": "Rules narration volume",
+  "rulesSections": "Rules walkthrough sections",
+  "rulesSection": "Section {section}. {caption}",
   "rulesNarrationTitle": "Rules narration · elevenlabs.io",
   "source": "Inspired by the time auction in The Devil’s Plan: Death Room.",
   "notice": "You can return to your seat from this browser.",

@@ -123,16 +123,18 @@ label input::placeholder { color: var(--muted); }
 .dial-core span { color: #ffc478; font-size: .875rem; font-weight: 650; }
 .dial-core b { font-family: var(--mono); font-size: clamp(2rem, 5.5vw, 4.6rem); letter-spacing: -.115em; margin-right: .115em; color: #fff0db; }
 .dial-core i { width: 28px; height: 2px; background: #ffc478; }
-.instrument-foot { border-top: 1px solid #5b4d43; padding-top: 14px; }
-.instrument-foot > div:last-child { margin-top: 8px; }
+.instrument-foot { border-top: 1px solid #5b4d43; }
 .hero-instrument .rules-caption { text-align: center; line-height: 1.45; }
 .hero-instrument .icon-button { color: #f3f3fa; border-color: #78614f; background: #25221f; }
-.round-track { display: grid; grid-template-columns: repeat(var(--count), 1fr); gap: clamp(2px, .6vw, 6px); }
+.round-track, .scene-track { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: clamp(2px, .6vw, 6px); }
 .round-track i { height: 5px; border-radius: 2px; background: var(--border); }
 .round-track .past { background: var(--muted); }
 .round-track .current { background: var(--amber); }
-.instrument-foot .round-track i { background: #544842; }
-.instrument-foot .round-track .current { background: #ffc478; }
+.scene-track button { display: grid; align-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; }
+.scene-track button::before { content: ''; height: 5px; border-radius: 2px; background: #8a7569; }
+.scene-track button:hover::before { background: var(--indigo); }
+.scene-track button[aria-current='step']::before { height: 8px; background: #ffc478; }
+.scene-track button:focus-visible { outline-offset: -2px; }
 
 .room-shell { padding: 20px 0 38px; }
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }

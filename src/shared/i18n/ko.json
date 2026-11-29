@@ -85,6 +85,8 @@
   "muteRules": "규칙 내레이션 음소거",
   "unmuteRules": "규칙 내레이션 음소거 해제",
   "rulesVolume": "규칙 내레이션 음량",
+  "rulesSections": "규칙 안내 구간",
+  "rulesSection": "{section}번 구간. {caption}",
   "rulesNarrationTitle": "영어 규칙 안내 음성 · elevenlabs.io",
   "source": "데블스 플랜: 데스룸의 시간 경매에서 영감을 받았습니다.",
   "notice": "이 브라우저에서 내 자리로 돌아올 수 있습니다.",
