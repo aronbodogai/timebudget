@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { languages, type GameError } from './game';
+import { languages, MAX_BANK_MINUTES, MAX_ROUNDS, type GameError } from './game';
 import type { RoomView } from './projection';
 
 export const roomCode = z.string().regex(/^[A-HJ-NP-Z2-9]{5}$/);
@@ -13,9 +13,13 @@ export const joinInput = z.strictObject({
   pairing: z.string().regex(/^[0-9]{6}$/).optional(),
 });
 const inputId = { seq: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) };
-const round = z.number().int().min(1).max(24);
+const round = z.number().int().min(1).max(MAX_ROUNDS);
+const startingBank = z.number().int().min(1000).max(MAX_BANK_MINUTES * 60_000).multipleOf(1000);
 export const intentSchemas = {
-  setup: z.strictObject({ type: z.literal('setup'), ...inputId, language, agentsAllowed: z.boolean() }),
+  setup: z.strictObject({
+    type: z.literal('setup'), ...inputId, language: language.optional(), agentsAllowed: z.boolean().optional(),
+    rounds: round.optional(), bankMs: startingBank.optional(),
+  }),
   add_bot: z.strictObject({ type: z.literal('add_bot'), ...inputId, name: displayName }),
   start: z.strictObject({ type: z.literal('start'), ...inputId }),
   press: z.strictObject({ type: z.literal('press'), ...inputId, round }),
@@ -47,14 +51,14 @@ export const viewSchema = z.strictObject({
   version: z.string(),
   status: z.enum(['lobby', 'running', 'finished']),
   language,
-  rules: z.strictObject({ rounds: round, bankMs: ms, entryMs: ms, resultMs: ms, revealMs: ms }),
+  rules: z.strictObject({ rounds: round, bankMs: ms, entryMs: ms, resultMs: ms, revealMs: ms, readyTogether: z.literal(true).optional() }),
   agentsAllowed: z.boolean(),
   host: z.boolean(),
   role: z.enum(['player', 'spectator', 'tv']),
   players: z.array(z.strictObject({ id: z.string(), name: displayName, kind: z.enum(['human', 'bot', 'agent']), tokens: ms, bank: ms.optional() })),
   mine: z.strictObject({ id: z.string(), hasTime: z.boolean(), bid: z.enum(['idle', 'held', 'out', 'done']) }).nullable(),
   round: z.strictObject({
-    number: round, phase: z.enum(['entry', 'bidding', 'result']), entryEndsAt: ms, resultEndsAt: ms.nullable(), result: roundResult.nullable(),
+    number: round, phase: z.enum(['ready', 'entry', 'bidding', 'result']), entryEndsAt: ms.nullable(), resultEndsAt: ms.nullable(), result: roundResult.nullable(),
   }).nullable(),
   history: z.array(roundResult),
   outcome: z.strictObject({ piece: z.string().nullable(), eliminated: z.string().nullable() }).nullable(),

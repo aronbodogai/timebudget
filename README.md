@@ -1,6 +1,6 @@
 # Time Budget
 
-Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated. Remaining time breaks ties. If that is equal too, a tied round awards no token, and a tied final position awards no Piece or elimination.
+Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). The default auction gives each player ten minutes across 19 rounds. The host can set the starting bank and round count in the lobby. The five-second countdown starts when every player with time left is holding the bid button, and bots count as ready automatically. Release during the countdown to pass for free. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated. Remaining time breaks ties. If that is equal too, a tied round awards no token, and a tied final position awards no Piece or elimination.
 
 ## Local play
 

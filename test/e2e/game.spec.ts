@@ -10,6 +10,19 @@ function track(page: Page) {
   return frames;
 }
 
+async function hold(page: Page) {
+  const bid = page.getByRole('button', { name: 'Hold to bid' });
+  await expect(bid).toBeEnabled();
+  const point = await bid.evaluate((button) => {
+    button.scrollIntoView({ block: 'nearest' });
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await expect(page.locator('.bid-button')).toHaveAttribute('data-state', 'held');
+}
+
 test('keeps the Time Bank controls visible and jumps to the selected narration section', async ({ page }) => {
   await page.goto('/');
   const bank = page.locator('.hero-instrument');
@@ -54,7 +67,7 @@ test('keeps the Time Bank controls visible and jumps to the selected narration s
   const sectionThree = sections.getByRole('button', { name: /^Section 3\./ });
   await sectionThree.press('Enter');
   await expect(sectionThree).toHaveAttribute('aria-current', 'step');
-  await expect(bank.locator('.rules-caption')).toHaveText('There are nineteen rounds in the auction.');
+  await expect(bank.locator('.rules-caption')).toHaveText('The default auction has nineteen rounds.');
   await expect(audio).toHaveAttribute('src', /\/s3\.mp3/);
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -63,6 +76,7 @@ test('keeps the Time Bank controls visible and jumps to the selected narration s
 });
 
 test('plays all nineteen rounds on phone with guests, an observer, and a TV', async ({ browser, page: host }) => {
+  test.setTimeout(120_000);
   const firstContext = await browser.newContext({ viewport: { width: 360, height: 820 }, hasTouch: true, locale: 'en' });
   const secondContext = await browser.newContext({ viewport: { width: 375, height: 820 }, hasTouch: true, locale: 'ko' });
   const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'hu' });
@@ -127,10 +141,12 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await expect(bid).toBeEnabled();
     await expect(bid).toHaveText('Hold to bid');
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
-    const box = (await bid.boundingBox())!;
     if (process.env.UI_REVIEW) await first.screenshot({ path: 'test-results/timebudget-phone.png' });
-    await first.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await first.mouse.down();
+    await hold(first);
+    await expect(host.locator('.entry-count')).toHaveCount(0);
+    await Promise.all([hold(host), hold(second)]);
+    await expect(host.locator('.entry-count')).toBeVisible();
+    await Promise.all([host.mouse.up(), second.mouse.up()]);
     await expect(first.getByRole('button', { name: 'Release to stop' })).toBeVisible();
     // Hold beyond the entry boundary so the bid spends a measurable amount.
     await first.waitForTimeout(150);
@@ -151,6 +167,12 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await expect(tv.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
     await second.reload();
     await expect(second.getByText('Sam', { exact: false })).toBeVisible();
+    for (let round = 2; round <= 19; round++) {
+      await expect(host.getByText(`Round ${round} of 19`)).toBeVisible();
+      await Promise.all([hold(host), hold(first), hold(second)]);
+      await expect(host.locator('.entry-count')).toBeVisible();
+      await Promise.all([host.mouse.up(), first.mouse.up(), second.mouse.up()]);
+    }
     await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
     await expect(host.getByText('Earns 1 Piece')).toBeVisible();

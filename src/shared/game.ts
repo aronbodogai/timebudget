@@ -1,4 +1,6 @@
 export const MAX_PLAYERS = 16;
+export const MAX_ROUNDS = 24;
+export const MAX_BANK_MINUTES = 60;
 export const GAME_LIMIT = 4 * 60 * 60 * 1000;
 export const LOBBY_LIMIT = 30 * 60 * 1000;
 export const languages = ['en', 'hu', 'ko'] as const;
@@ -10,9 +12,17 @@ export interface Rules {
   entryMs: number;
   resultMs: number;
   revealMs: number;
+  readyTogether?: true | undefined;
 }
 
-export const rules: Rules = { rounds: 19, bankMs: 600_000, entryMs: 5_000, resultMs: 4_000, revealMs: 2_500 };
+export const rules: Rules = { rounds: 19, bankMs: 600_000, entryMs: 5_000, resultMs: 4_000, revealMs: 2_500, readyTogether: true };
+
+export interface LobbySettings {
+  language?: Language | undefined;
+  agentsAllowed?: boolean | undefined;
+  rounds?: number | undefined;
+  bankMs?: number | undefined;
+}
 
 export interface Player {
   id: string;
@@ -31,8 +41,8 @@ interface Bid {
 
 export interface Round {
   number: number;
-  phase: 'entry' | 'bidding' | 'result';
-  entryEndsAt: number;
+  phase: 'ready' | 'entry' | 'bidding' | 'result';
+  entryEndsAt: number | null;
   resultEndsAt?: number;
   revealAt?: number;
   bids: Bid[];
@@ -62,7 +72,7 @@ export interface Game {
 
 export type Action =
   | { type: 'join'; id: string; name: string; kind: Player['kind']; at: number }
-  | { type: 'setup'; language: Language; agentsAllowed: boolean; at: number }
+  | ({ type: 'setup'; at: number } & LobbySettings)
   | { type: 'start'; at: number }
   | { type: 'press' | 'release'; id: string; round: number; at: number }
   | { type: 'tick'; at: number };
@@ -95,21 +105,33 @@ function random(game: Game): number {
   return game.rng / 0x1_0000_0000;
 }
 
-function openRound(game: Game, number: number, at: number) {
+function allReady(game: Game, round: Round) {
+  return game.players.every((player) => player.kind === 'bot' || player.bank === 0
+    || round.bids.some((bid) => bid.id === player.id && bid.state === 'held'));
+}
+
+function startEntry(game: Game, round: Round, at: number) {
   const entryEndsAt = at + game.rules.entryMs;
-  const bids: Bid[] = [];
-  const roundsLeft = game.rules.rounds - number + 1;
+  const roundsLeft = game.rules.rounds - round.number + 1;
+  round.phase = 'entry';
+  round.entryEndsAt = entryEndsAt;
   for (const player of game.players) {
     if (player.kind !== 'bot' || player.bank === 0 || random(game) < 0.22) continue;
     const budget = Math.max(1, Math.round((player.bank / roundsLeft) * (0.25 + random(game) * 1.1)));
-    bids.push({ id: player.id, state: 'held', spent: 0, botReleaseAt: entryEndsAt + Math.min(player.bank, budget) });
+    round.bids.push({ id: player.id, state: 'held', spent: 0, botReleaseAt: entryEndsAt + Math.min(player.bank, budget) });
   }
-  game.round = { number, phase: 'entry', entryEndsAt, bids };
   game.revision++;
 }
 
-function finishBid(player: Player, round: Round, bid: Bid, at: number) {
-  bid.spent = Math.min(player.bank, Math.max(0, at - round.entryEndsAt));
+function openRound(game: Game, number: number, at: number) {
+  const round: Round = { number, phase: 'ready', entryEndsAt: null, bids: [] };
+  game.round = round;
+  if (!game.rules.readyTogether || allReady(game, round)) startEntry(game, round, at);
+  else game.revision++;
+}
+
+function finishBid(player: Player, bid: Bid, entryEndsAt: number, at: number) {
+  bid.spent = Math.min(player.bank, Math.max(0, at - entryEndsAt));
   player.bank -= bid.spent;
   bid.state = 'done';
 }
@@ -154,21 +176,23 @@ function settle(game: Game, round: Round, at: number) {
   game.revision++;
 }
 
-function scheduleResult(game: Game, round: Round, at: number) {
+function scheduleResult(game: Game, round: Round, entryEndsAt: number, at: number) {
   const interval = game.rules.revealMs;
-  const bucket = Math.floor((at - round.entryEndsAt) / interval) + 1;
-  round.revealAt = round.entryEndsAt + bucket * interval;
+  const bucket = Math.floor((at - entryEndsAt) / interval) + 1;
+  round.revealAt = entryEndsAt + bucket * interval;
 }
 
 export function nextDeadline(game: Game): number | null {
   const round = game.round;
   if (game.status !== 'running' || !round || game.endsAt === null) return null;
-  if (round.phase === 'entry') return Math.min(game.endsAt, round.entryEndsAt);
   if (round.phase === 'result') return Math.min(game.endsAt, round.resultEndsAt ?? game.endsAt);
+  const entryEndsAt = round.entryEndsAt;
+  if (entryEndsAt === null) return game.endsAt;
+  if (round.phase === 'entry') return Math.min(game.endsAt, entryEndsAt);
   let deadline = Math.min(game.endsAt, round.revealAt ?? game.endsAt);
   for (const player of game.players) {
     const bid = round.bids.find((entry) => entry.id === player.id);
-    if (bid?.state === 'held') deadline = Math.min(deadline, bid.botReleaseAt ?? round.entryEndsAt + player.bank);
+    if (bid?.state === 'held') deadline = Math.min(deadline, bid.botReleaseAt ?? entryEndsAt + player.bank);
   }
   return deadline;
 }
@@ -185,7 +209,10 @@ function advance(game: Game, now: number) {
       } else {
         openRound(game, round.number + 1, deadline);
       }
+    } else if (round.entryEndsAt === null) {
+      settle(game, round, deadline);
     } else {
+      const entryEndsAt = round.entryEndsAt;
       if (round.phase === 'entry') {
         round.phase = 'bidding';
         game.revision++;
@@ -193,11 +220,11 @@ function advance(game: Game, now: number) {
       for (const player of game.players) {
         const bid = round.bids.find((entry) => entry.id === player.id);
         if (bid?.state !== 'held') continue;
-        if (expired || (bid.botReleaseAt ?? round.entryEndsAt + player.bank) <= deadline) finishBid(player, round, bid, deadline);
+        if (expired || (bid.botReleaseAt ?? entryEndsAt + player.bank) <= deadline) finishBid(player, bid, entryEndsAt, deadline);
       }
       if (expired || round.revealAt === deadline) settle(game, round, deadline);
       else if (!round.bids.some((bid) => bid.state === 'held')) {
-        if (round.bids.some((bid) => bid.spent > 0)) scheduleResult(game, round, deadline);
+        if (round.bids.some((bid) => bid.spent > 0)) scheduleResult(game, round, entryEndsAt, deadline);
         else settle(game, round, deadline);
       }
     }
@@ -221,8 +248,13 @@ export function applyAction(previous: Game, action: Action): { game: Game; error
       if (action.kind === 'agent' && !game.agentsAllowed && action.id !== game.host) return { game: previous, error: 'agents_disabled' };
       game.players.push({ id: action.id, name: action.name, kind: action.kind, bank: game.rules.bankMs, tokens: 0 });
     } else if (action.type === 'setup') {
-      game.language = action.language;
-      game.agentsAllowed = action.agentsAllowed;
+      game.language = action.language ?? game.language;
+      game.agentsAllowed = action.agentsAllowed ?? game.agentsAllowed;
+      if (action.rounds !== undefined) game.rules.rounds = action.rounds;
+      if (action.bankMs !== undefined) {
+        game.rules.bankMs = action.bankMs;
+        for (const player of game.players) player.bank = action.bankMs;
+      }
     } else {
       if (game.players.length < 2) return { game: previous, error: 'need_players' };
       game.status = 'running';
@@ -239,15 +271,17 @@ export function applyAction(previous: Game, action: Action): { game: Game; error
   if (!player || game.status !== 'running' || round.phase === 'result') return { game: previous, error: 'bid_closed' };
   const bid = round.bids.find((entry) => entry.id === player.id);
   if (action.type === 'press') {
-    if (bid || round.phase !== 'entry') return { game: previous, error: 'bid_closed' };
+    if (bid || (round.phase !== 'ready' && round.phase !== 'entry')) return { game: previous, error: 'bid_closed' };
     if (!player.bank) return { game: previous, error: 'no_time' };
     round.bids.push({ id: player.id, state: 'held', spent: 0 });
+    if (round.phase === 'ready' && allReady(game, round)) startEntry(game, round, action.at);
   } else {
     if (bid?.state !== 'held') return { game: previous, error: 'bid_closed' };
-    if (round.phase === 'entry') bid.state = 'out';
-    else {
-      finishBid(player, round, bid, action.at);
-      if (!round.bids.some((entry) => entry.state === 'held')) scheduleResult(game, round, action.at);
+    if (round.phase === 'ready') round.bids = round.bids.filter((entry) => entry !== bid);
+    else if (round.phase === 'entry') bid.state = 'out';
+    else if (round.entryEndsAt !== null) {
+      finishBid(player, bid, round.entryEndsAt, action.at);
+      if (!round.bids.some((entry) => entry.state === 'held')) scheduleResult(game, round, round.entryEndsAt, action.at);
     }
   }
   return { game };

@@ -2,6 +2,9 @@
 
 ## 2026-11-29
 
+- Let the host choose 1–24 rounds and a starting bank between one second and 60 minutes in the lobby. Keep 19 rounds and ten minutes as defaults. Show the room's settings to everyone and include setup changes in replays.
+- Begin each countdown when all seats with time left are holding. Bots count as ready automatically. Releasing before the countdown starts withdraws readiness, and releasing during the countdown passes for free. In-progress rooms and saved replays from before this rule use their original round timing.
+- Use green for a funded bid button, red for a hold, and gray for an empty time bank. Suppress the native touch highlight on the button.
 - Leave outcomes tied when remaining time is equal too. A tied round awards no token. A tied final position is shared, with no Piece or elimination for that position.
 - Let anyone with the room code choose Spectate or open `/watch?room=CODE`. Keep observer credentials separate from player and TV credentials. Show observers the latest settled balances and update them with each published result.
 - Make each Time Bank walkthrough marker jump to the start of its corresponding narration section and play it.
@@ -11,7 +14,7 @@
 
 ## 2026-11-28
 
-- Keep the user's 19 rounds and 10-minute starting bank for production. A round begins with a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release passes for free and ends that player's entry for this round.
+- Use a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release during the window passes for free and ends that player's entry for this round.
 - Charge and compare exact server milliseconds. Public results are announced on 2.5-second boundaries after everyone has released, when bids exist. This keeps the precise last release time out of public frames at the cost of a short result delay. The next round starts four seconds after the result.
 - Compare equal bids by remaining time. Rank the final standings by tokens and then remaining time. Empty rounds award no token.
 - Reveal exact time balances with the final standings. During play, browser and MCP views show a player their own bid status and whether they have time to bid. Exact balances and bid amounts stay on the server. Replays expose the timed inputs only after the auction and pseudonymize display names.

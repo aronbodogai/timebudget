@@ -24,12 +24,13 @@ const artwork = ['⌚', '10:00', '19', '●', '05', '09:58', '■', '◆', '♜'
 const audioFiles = import.meta.glob<string>('./narration/*/*.mp3', { eager: true, import: 'default', query: '?url&no-inline' });
 const rulesVideos = import.meta.glob<string>('./rules-video/*.mp4', { eager: true, import: 'default', query: '?url&no-inline' });
 
-export function RulesDialog({ t, language, gate, close }: { t: Translate; language: Language; gate: boolean; close: () => void }) {
+export function RulesDialog({ t, language, gate, close, summary }: { t: Translate; language: Language; gate: boolean; close: () => void; summary?: string | undefined }) {
   const video = rulesVideos[`./rules-video/${language}.mp4`];
   const videoPlayer = useRef<HTMLVideoElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const stopVideo = () => videoPlayer.current?.pause();
   return <Dialog title={t('help')} closeLabel={t('close')} close={gate ? undefined : close}>
+    {summary && <p className="small">{summary}</p>}
     {video && <details className="rules-video" onToggle={(event) => {
       if (!event.currentTarget.open) stopVideo();
     }}>
