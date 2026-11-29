@@ -67,8 +67,9 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
   const secondContext = await browser.newContext({ viewport: { width: 375, height: 820 }, hasTouch: true, locale: 'ko' });
   const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'hu' });
   const [first, second, tv, observer] = await Promise.all([firstContext.newPage(), secondContext.newPage(), tvContext.newPage(), firstContext.newPage()]);
+  const firstStream = track(first);
   const observerStream = track(observer);
-  const streams = [track(host), track(first), track(second), track(tv), observerStream];
+  const streams = [track(host), firstStream, track(second), track(tv), observerStream];
   const consoleErrors: string[] = [];
   for (const page of [host, first, second, tv, observer]) page.on('pageerror', (error) => consoleErrors.push(error.message));
   try {
@@ -131,8 +132,11 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await first.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await first.mouse.down();
     await expect(first.getByRole('button', { name: 'Release to stop' })).toBeVisible();
+    // Hold beyond the entry boundary so the bid spends a measurable amount.
+    await first.waitForTimeout(150);
     await first.mouse.up();
-    await expect(first.getByText('Mina wins the round.')).toBeVisible();
+    await expect.poll(() => firstStream.some((frame) => frame.type === 'view'
+      && frame.view.mine !== null && frame.view.history[0]?.winner === frame.view.mine.id)).toBe(true);
     await observer.goto(`/watch?room=${code}`);
     await expect(observer.getByLabel('Room code')).toHaveValue(code);
     await observer.getByRole('button', { name: 'Join room' }).click();
