@@ -75,11 +75,15 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | nextRound | Next round in {time} | Következő forduló {time} múlva |
 | winner | {name} wins the round. | {name} nyerte a fordulót. |
 | noWinner | No bid this round. | Ebben a fordulóban nem volt licit. |
+| roundTie | This round ends in a tie. No token is awarded. | A forduló döntetlennel zárult. Senki sem kap zsetont. |
+| tie | Tie | Döntetlen |
 | token | Victory tokens | Győzelmi zseton |
 | tablePlayer | Player | Játékos |
 | complete | Auction complete | Az aukció véget ért |
 | piece | Earns 1 Piece | 1 játékelemet nyer |
+| pieceUnawarded | No Piece awarded | Senki sem nyer játékelemet |
 | eliminated | Eliminated | Kiesett |
+| noElimination | No elimination | Nincs kieső |
 | timeLeft | Time left | Hátralévő idő |
 | replay | Download replay | Visszajátszás letöltése |
 | home | Back to home | Vissza a kezdőlapra |
@@ -130,4 +134,4 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |
 | ex.s8 | The longest bid wins a victory token. Bids stay private. | A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak. |
 | ex.s9 | The most tokens earns a Piece. The fewest tokens means elimination. | A legtöbb zseton egy játékelemet ér. A legkevesebb zsetonnal kiesel. |
-| ex.s10 | Remaining time breaks ties. If that ties too, the game uses a seeded draw. | Zsetonegyenlőségnél a hátralévő idő dönt. Ha ez is egyenlő, a játék rögzített véletlenmag alapján sorsol. |
+| ex.s10 | Remaining time breaks ties. If that is equal too, the result is a tie. | Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény. |

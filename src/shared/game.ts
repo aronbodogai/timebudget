@@ -42,6 +42,7 @@ export interface Round {
 export interface RoundResult {
   round: number;
   winner: string | null;
+  tied?: true;
 }
 
 export interface Game {
@@ -113,35 +114,40 @@ function finishBid(player: Player, round: Round, bid: Bid, at: number) {
   bid.state = 'done';
 }
 
-function tieOrder(game: Game, id: string) {
-  let hash = game.seed;
-  for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16_777_619);
-  return hash >>> 0;
-}
-
-function compareTies(game: Game, first: Player, second: Player) {
-  return second.bank - first.bank || tieOrder(game, first.id) - tieOrder(game, second.id)
-    || (first.id < second.id ? -1 : Number(first.id > second.id));
+function compareStanding(first: Player, second: Player) {
+  return second.tokens - first.tokens || second.bank - first.bank;
 }
 
 export function standings(game: Game): Player[] {
-  return [...game.players].sort((first, second) => second.tokens - first.tokens || compareTies(game, first, second));
+  return [...game.players].sort(compareStanding);
+}
+
+export function finalOutcome(ranked: Player[]) {
+  const [first, second] = ranked;
+  const last = ranked.at(-1);
+  const penultimate = ranked.at(-2);
+  return {
+    piece: first && (!second || compareStanding(first, second) !== 0) ? first.id : null,
+    eliminated: last && (!penultimate || compareStanding(last, penultimate) !== 0) ? last.id : null,
+  };
 }
 
 function settle(game: Game, round: Round, at: number) {
   let winner: Player | undefined;
   let longest = 0;
+  let tied = false;
   for (const bid of round.bids) {
     const player = game.players.find((seat) => seat.id === bid.id);
     if (!player || !bid.spent) continue;
-    if (bid.spent > longest || (bid.spent === longest && winner && compareTies(game, player, winner) < 0)) {
+    if (!winner || bid.spent > longest || (bid.spent === longest && player.bank > winner.bank)) {
       winner = player;
       longest = bid.spent;
-    }
+      tied = false;
+    } else if (bid.spent === longest && player.bank === winner.bank) tied = true;
   }
-  if (winner) winner.tokens++;
+  if (winner && !tied) winner.tokens++;
   round.phase = 'result';
-  round.result = { round: round.number, winner: winner?.id ?? null };
+  round.result = tied ? { round: round.number, winner: null, tied: true } : { round: round.number, winner: winner?.id ?? null };
   round.resultEndsAt = at + game.rules.resultMs;
   game.history.push(round.result);
   if (round.number === game.rules.rounds || (game.endsAt !== null && at >= game.endsAt)) game.status = 'finished';

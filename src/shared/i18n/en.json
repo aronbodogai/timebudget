@@ -70,11 +70,15 @@
   "nextRound": "Next round in {time}",
   "winner": "{name} wins the round.",
   "noWinner": "No bid this round.",
+  "roundTie": "This round ends in a tie. No token is awarded.",
+  "tie": "Tie",
   "token": "Victory tokens",
   "tablePlayer": "Player",
   "complete": "Auction complete",
   "piece": "Earns 1 Piece",
+  "pieceUnawarded": "No Piece awarded",
   "eliminated": "Eliminated",
+  "noElimination": "No elimination",
   "timeLeft": "Time left",
   "replay": "Download replay",
   "home": "Back to home",
@@ -128,6 +132,6 @@
     "s7": "Release whenever you want to stop your bid.",
     "s8": "The longest bid wins a victory token. Bids stay private.",
     "s9": "The most tokens earns a Piece. The fewest tokens means elimination.",
-    "s10": "Remaining time breaks ties. If that ties too, the game uses a seeded draw."
+    "s10": "Remaining time breaks ties. If that is equal too, the result is a tie."
   }
 }

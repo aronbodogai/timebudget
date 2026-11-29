@@ -4,7 +4,7 @@ The English recordings use the `ex.s1` through `ex.s10` strings from `src/shared
 
 | Scenes | Asset path | Voice and generator | Status |
 | --- | --- | --- | --- |
-| `ex.s1`–`ex.s10` | `src/client/narration/en/s1.mp3`–`s10.mp3` | ElevenLabs Creative Studio, Don, Eleven v4 | Generated 2026-11-28. Transcripts match all ten captions. Largest clip is 91 KB. |
+| `ex.s1`–`ex.s10` | `src/client/narration/en/s1.mp3`–`s10.mp3` | ElevenLabs Creative Studio, Don, Eleven v4 | Generated 2026-11-28. Replaced the final clip on 2026-11-29 to match the new tie rule. |
 
 The project owner confirmed these clips were generated on the ElevenLabs free plan and Time Budget is noncommercial. The recordings are provided for noncommercial use. The narration title in the site footer and each MP3's title include the required `elevenlabs.io` attribution. [ElevenLabs publication terms](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)
 
@@ -19,4 +19,4 @@ The project owner confirmed these clips were generated on the ElevenLabs free pl
 7. Release whenever you want to stop your bid.
 8. The longest bid wins a victory token. Bids stay private.
 9. The most tokens earns a Piece. The fewest tokens means elimination.
-10. Remaining time breaks ties. If that ties too, the game uses a seeded draw.
+10. Remaining time breaks ties. If that is equal too, the result is a tie.

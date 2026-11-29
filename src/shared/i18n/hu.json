@@ -70,11 +70,15 @@
   "nextRound": "Következő forduló {time} múlva",
   "winner": "{name} nyerte a fordulót.",
   "noWinner": "Ebben a fordulóban nem volt licit.",
+  "roundTie": "A forduló döntetlennel zárult. Senki sem kap zsetont.",
+  "tie": "Döntetlen",
   "token": "Győzelmi zseton",
   "tablePlayer": "Játékos",
   "complete": "Az aukció véget ért",
   "piece": "1 játékelemet nyer",
+  "pieceUnawarded": "Senki sem nyer játékelemet",
   "eliminated": "Kiesett",
+  "noElimination": "Nincs kieső",
   "timeLeft": "Hátralévő idő",
   "replay": "Visszajátszás letöltése",
   "home": "Vissza a kezdőlapra",
@@ -128,6 +132,6 @@
     "s7": "Bármikor elengedheted a gombot a licit lezárásához.",
     "s8": "A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak.",
     "s9": "A legtöbb zseton egy játékelemet ér. A legkevesebb zsetonnal kiesel.",
-    "s10": "Zsetonegyenlőségnél a hátralévő idő dönt. Ha ez is egyenlő, a játék rögzített véletlenmag alapján sorsol."
+    "s10": "Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény."
   }
 }

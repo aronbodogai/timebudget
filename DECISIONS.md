@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+- Leave outcomes tied when remaining time is equal too. A tied round awards no token. A tied final position is shared, with no Piece or elimination for that position.
 - Let anyone with the room code choose Spectate or open `/watch?room=CODE`. Keep observer credentials separate from player and TV credentials. Show observers the latest settled balances and update them with each published result.
 - Make each Time Bank walkthrough marker jump to the start of its corresponding narration section and play it.
 - Open TV pairing directly at `/tv`. Keep the room code in the URL after pairing so the TV can reconnect after reloading. Store TV and player credentials separately so both can join the same room from one browser.
@@ -10,7 +11,7 @@
 
 - Keep the user's 19 rounds and 10-minute starting bank for production. A round begins with a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release passes for free and ends that player's entry for this round.
 - Charge and compare exact server milliseconds. Public results are announced on 2.5-second boundaries after everyone has released, when bids exist. This keeps the precise last release time out of public frames at the cost of a short result delay. The next round starts four seconds after the result.
-- Compare equal bids by remaining time, then by a seeded seat order. Use tokens, remaining time, and that same order for the final standings. The first seat receives a Piece and the last is eliminated. Empty rounds award no token.
+- Compare equal bids by remaining time. Rank the final standings by tokens and then remaining time. Empty rounds award no token.
 - Reveal exact time balances with the final standings. During play, browser and MCP views show a player their own bid status and whether they have time to bid. Exact balances and bid amounts stay on the server. Replays expose the timed inputs only after the auction and pseudonymize display names.
 - Measure holds on the Worker. A network drop leaves an accepted hold running until release or exhaustion. The client attempts to release when backgrounded and restores a stop control after reconnect. Durable Object alarms advance the auction during a disconnect.
 - Give each room a SQLite-backed Durable Object. Store hashed credentials, a snapshot, action records, and deadlines. Use a private projection for WebSockets and MCP. Use separate Durable Objects to apply exact rolling request limits by IP or authenticated agent.
