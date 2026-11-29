@@ -57,13 +57,18 @@ describe('concealed auction', () => {
     expect(project(game, guest).mine).toEqual({ id: 's2', bid: 'done', hasTime: true });
     expect(game.players[1]?.bank).toBe(1500);
     expect(game.round?.bids.find(({ id }) => id === 's2')?.spent).toBe(500);
+    expect(project(game, spectator).players.map(({ bank }) => bank)).toEqual([2000, 2000]);
+    expect(project(game, guest).players[1]).not.toHaveProperty('bank');
     expect(project(game, tv).round).not.toHaveProperty('revealAt');
     expect(game.history).toEqual([]);
     game = reduce(game, { type: 'tick', at: 1100 });
     expect(game.history).toEqual([{ round: 1, winner: 's2' }]);
+    expect(project(game, spectator).players.map(({ bank }) => bank)).toEqual([2000, 1500]);
+    expect(project(game, tv).players[1]).not.toHaveProperty('bank');
     expect(project(game, tv).round?.result).toEqual({ round: 1, winner: 's2' });
     game = reduce(game, { type: 'tick', at: 1200 });
     expect(game.round?.number).toBe(2);
+    expect(project(game, spectator).players.map(({ bank }) => bank)).toEqual([2000, 1500]);
   });
 
   it('applies exact exhaustion and finishes a round with no bidders', () => {

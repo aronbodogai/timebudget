@@ -117,15 +117,16 @@ function Invite({ code, t, close }: { code: string; t: Translate; close: () => v
 
 function Scoreboard({ view, t, language }: { view: RoomView; t: Translate; language: Language }) {
   const final = view.status === 'finished';
+  const showBank = final || view.role === 'spectator';
   const entries = final ? view.players : [...view.players].sort((a, b) => b.tokens - a.tokens);
   return <section className="scoreboard" aria-labelledby="scoreboard-title">
     <h2 id="scoreboard-title">{t(view.status === 'lobby' ? 'playersLabel' : 'standings')}</h2>
     <table>
-      <thead><tr><th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{final && <th scope="col">{t('timeLeft')}</th>}</tr></thead>
+      <thead><tr><th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{showBank && <th scope="col">{t('timeLeft')}</th>}</tr></thead>
       <tbody>{entries.map((player, index) => <tr key={player.id}>
         <th scope="row"><span className="seat-mark" aria-hidden="true" style={{ '--seat': index % 4 } as CSSProperties} />
           <span className="player-name">{player.name}{player.id === view.mine?.id && <small>{t('you')}</small>}{player.kind !== 'human' && <small>{t(player.kind)}</small>}</span>
-        </th><td>{new Intl.NumberFormat(language).format(player.tokens)}</td>{final && <td>{timeDisplay(player.bank ?? 0, language, true)}</td>}
+        </th><td>{new Intl.NumberFormat(language).format(player.tokens)}</td>{showBank && <td>{player.bank !== undefined && timeDisplay(player.bank, language, true)}</td>}
       </tr>)}</tbody>
     </table>
     {view.status === 'lobby' && <p className="small">{new Intl.NumberFormat(language).format(view.players.length)} / {MAX_PLAYERS}</p>}

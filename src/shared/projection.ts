@@ -10,12 +10,17 @@ export function project(game: Game, viewer: Viewer) {
   const bid = game.round?.bids.find((entry) => entry.id === player?.id);
   const final = game.status === 'finished' ? standings(game) : null;
   const round = game.round;
+  const showBank = final !== null || viewer.role === 'spectator';
+  // Restore charges from the current round until its result is published.
+  const unsettled = viewer.role === 'spectator' && round?.phase === 'bidding'
+    ? new Map(round.bids.map(({ id, spent }) => [id, spent]))
+    : undefined;
   const players = (final ?? game.players).map(({ id, name, kind, tokens, bank }) => ({
     id,
     name,
     kind,
     tokens,
-    ...(final ? { bank } : {}),
+    ...(showBank ? { bank: bank + (unsettled?.get(id) ?? 0) } : {}),
   }));
   const mine = player ? {
     id: player.id,

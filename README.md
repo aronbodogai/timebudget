@@ -1,6 +1,6 @@
 # Time Budget
 
-Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a private ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated.
+Time Budget is an original phone-first party game inspired by the time auction in [The Devil’s Plan: Death Room](https://www.netflix.com/title/81653386). Spend a ten-minute bank across 19 rounds. The longest hold earns a victory token each round. The top finisher gets a Piece, and the bottom finisher is eliminated.
 
 ## Local play
 
@@ -12,6 +12,8 @@ npm run dev
 Use Node 24.16.0 and open `http://localhost:5173`. For a party on your own LAN, run `npm run dev -- --host` and open the printed LAN URL on the host device before generating a QR code. Permit port 5173 on the private network while playing. Stop the dev server afterward.
 
 Create a room, share its link or QR code, and start with at least two seats. Add bots to play from one browser. Use **Pair a TV** in the lobby to generate a short-lived code. Open `/tv` on the TV and enter the room code and pairing code. Keep the same browser and room link to resume your seat.
+
+Choose **Spectate** when joining or open `/watch?room=CODE` to observe a room with its code. Observers see each player's remaining time after each round.
 
 Regenerate the English and Hungarian rules videos after editing their captions with `node scripts/generate-rules-videos.mjs`. The script uses Playwright Chromium and FFmpeg with `libx264`. Pass the FFmpeg executable path as the first argument if it is outside `PATH`.
 
