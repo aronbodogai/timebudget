@@ -23,6 +23,7 @@ Define the tokens on `:root`. Start with the device’s color preference and per
 
 - The home screen presents the premise, auction limits, and create or join form. The desktop layout places a stopwatch illustration beside the form. On phones it places the form first.
 - The lobby centers the room code. The host can reveal an invite link and QR code, pair a TV, add bots, and start. A roster follows on a phone and sits beside the lobby on larger screens.
+- The `/tv` entry screen centers a pairing form with the room code and the host's six-digit pairing code.
 - The auction shows round progress, phase, and a large hold control for player seats. A viewer gets the phase and standings only. Keep the hold action reachable by touch, Space, or Enter.
 - A result displays the round winner and whether the player placed a bid. The final screen labels the Piece recipient and eliminated seat, and reveals remaining time in the table.
 - Keep screens usable at 360 px. Enlarge scores for TV mode. Use text to identify phase, connection, and winner. Respect reduced motion and keep controls at least 44 px tall.

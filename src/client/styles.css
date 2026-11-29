@@ -73,6 +73,9 @@ h1, h2, p, dd { margin: 0; }
 .repo-icon { font-family: var(--mono); font-weight: 800; }
 
 .landing { min-height: min(720px, calc(100svh - 142px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 7vw, 104px); align-items: center; padding: clamp(32px, 5vh, 72px) 0; }
+.tv-entry { flex: 1; display: grid; place-items: center; padding-block: clamp(32px, 5vh, 72px); }
+.tv-entry .home-copy { width: min(100%, 420px); }
+.tv-entry .lede { margin-bottom: 24px; }
 .home-copy { max-width: 540px; }
 .eyebrow { display: flex; align-items: center; gap: 9px; font-size: .875rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 760; color: var(--amber); }
 .eyebrow > span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }

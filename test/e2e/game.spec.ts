@@ -90,10 +90,18 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
         await second.getByRole('button', { name: 'I’m ready' }).click();
       })(),
       (async () => {
-        await tv.goto(url);
-        await tv.getByRole('combobox', { name: 'Csatlakozás mint' }).selectOption('tv');
+        const code = new URL(url).searchParams.get('room')!;
+        await tv.goto('/tv');
+        await expect(tv.getByRole('heading', { name: 'TV-kijelző' })).toBeVisible();
+        await expect(tv.getByLabel('Szobakód')).toHaveValue('');
+        await tv.goto(`/tv?room=${code}`);
+        await expect(tv.getByLabel('Szobakód')).toHaveValue(code);
         await tv.getByLabel('TV párosítási kódja').fill(pairCode);
         await tv.getByRole('button', { name: 'Csatlakozás a szobához' }).click();
+        await expect(tv.locator('.tv-room')).toBeVisible();
+        await expect(tv).toHaveURL(`/tv?room=${code}`);
+        await tv.reload();
+        await expect(tv.locator('.tv-room')).toBeVisible();
       })(),
     ]);
     await expect(tv.getByRole('heading', { name: 'Lobby' })).toBeVisible();
