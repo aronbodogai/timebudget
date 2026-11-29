@@ -1,13 +1,27 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { languages, type Language } from '../shared/game';
 import { languageNames, translator, type Translate } from '../shared/i18n';
+import type { Viewer } from '../shared/projection';
 import { roomCode, type ErrorCode, type Session } from '../shared/protocol';
 import { RoomScreen } from './room-screen';
 import { RulesDialog, RulesWalkthrough } from './rules';
 import pkg from '../../package.json';
 
 const repo = 'https://github.com/aronbodogai/timebudget';
-const currentCode = () => roomCode.safeParse(new URLSearchParams(location.search).get('room')?.toUpperCase()).data ?? '';
+const roomEntry = {
+  player: { path: '/', storage: 'seat' },
+  spectator: { path: '/watch', storage: 'watch-seat' },
+  tv: { path: '/tv', storage: 'tv-seat' },
+};
+
+function currentRoute(): { code: string; role: Viewer['role'] } {
+  const code = roomCode.safeParse(new URLSearchParams(location.search).get('room')?.toUpperCase()).data ?? '';
+  const path = location.pathname.replace(/\/$/, '');
+  const role = path === roomEntry.tv.path ? 'tv' : path === roomEntry.spectator.path ? 'spectator' : 'player';
+  return { code, role };
+}
+
+const seatKey = (code: string, role: Viewer['role'] = 'player') => `${roomEntry[role].storage}.${code}`;
 
 function read(key: string) {
   try { return localStorage.getItem(`timebudget.${key}`); } catch { return null; }
@@ -17,9 +31,8 @@ function save(key: string, value: string) {
   try { localStorage.setItem(`timebudget.${key}`, value); } catch { /* The game still works in this tab. */ }
 }
 
-function initialSession(): Session | null {
-  const code = currentCode();
-  const token = code && read(`seat.${code}`);
+function sessionFor({ code, role }: ReturnType<typeof currentRoute>): Session | null {
+  const token = code && read(seatKey(code, role));
   return token ? { code, token } : null;
 }
 
@@ -28,8 +41,8 @@ const startingLanguage = () => languages.find((language) => language === (read('
 export function App() {
   const [language, setLanguage] = useState<Language>(startingLanguage);
   const [roomLanguage, setRoomLanguage] = useState<Language | null>(null);
-  const [session, setSession] = useState(initialSession);
-  const [invited, setInvited] = useState(currentCode);
+  const [route, setRoute] = useState(currentRoute);
+  const [session, setSession] = useState(() => sessionFor(route));
   const [last, setLast] = useState(() => read('last') ?? '');
   const [theme, setTheme] = useState(() => read('theme') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
   const [help, setHelp] = useState(false);
@@ -41,9 +54,10 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; save('theme', theme); }, [theme]);
   useEffect(() => {
     const pop = () => {
+      const next = currentRoute();
       setRoomLanguage(null);
-      setInvited(currentCode());
-      setSession(initialSession());
+      setRoute(next);
+      setSession(sessionFor(next));
     };
     addEventListener('popstate', pop);
     return () => removeEventListener('popstate', pop);
@@ -67,16 +81,19 @@ export function App() {
     history.pushState(null, '', '/');
     setSession(null);
     setRoomLanguage(null);
-    setInvited('');
+    setRoute(currentRoute());
     setIssue(null);
   };
-  const enter = (next: Session) => {
-    save(`seat.${next.code}`, next.token);
-    save('last', next.code);
-    setLast(next.code);
-    const url = new URL('/', location.href);
+  const enter = (next: Session, role: Viewer['role'] = 'player') => {
+    save(seatKey(next.code, role), next.token);
+    if (role === 'player') {
+      save('last', next.code);
+      setLast(next.code);
+    }
+    const url = new URL(roomEntry[role].path, location.href);
     url.searchParams.set('room', next.code);
     if (url.href !== location.href) history.pushState(null, '', url);
+    setRoute({ code: next.code, role });
     setSession(next);
     setIssue(null);
   };
@@ -99,8 +116,8 @@ export function App() {
         </button>
       </div>
     </header>
-    {session ? <RoomScreen key={session.code} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
-      : <Home key={invited} t={t} language={language} invited={invited} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
+    {session ? <RoomScreen key={`${route.role}:${session.code}`} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
+      : <Home key={`${route.role}:${route.code}`} t={t} language={language} invited={route.code} entryRole={route.role} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
     <footer className="site-footer">
       <a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a>
       <div className="footer-credits"><span>{t('rulesNarrationTitle')}</span><span>{t('codedBy')}</span></div>
@@ -111,23 +128,24 @@ export function App() {
   </div>;
 }
 
-function Home({ t, language, invited, last, walkthroughPaused, onEnter, onError }: {
-  t: Translate; language: Language; invited: string; last: string; walkthroughPaused: boolean; onEnter: (session: Session) => void; onError: (code: ErrorCode) => void;
+function Home({ t, language, invited, entryRole, last, walkthroughPaused, onEnter, onError }: {
+  t: Translate; language: Language; invited: string; entryRole: Viewer['role']; last: string; walkthroughPaused: boolean; onEnter: (session: Session, role?: Viewer['role']) => void; onError: (code: ErrorCode) => void;
 }) {
-  const [mode, setMode] = useState<'create' | 'join'>(invited ? 'join' : 'create');
+  const viewerOnly = entryRole !== 'player';
+  const [mode, setMode] = useState<'create' | 'join'>(invited || viewerOnly ? 'join' : 'create');
   const [name, setName] = useState(() => read('name') ?? '');
   const [code, setCode] = useState(invited);
-  const [role, setRole] = useState<'player' | 'spectator' | 'tv'>('player');
+  const [role, setRole] = useState(entryRole);
   const [pairing, setPairing] = useState('');
   const [loading, setLoading] = useState(false);
-  const oldToken = last && read(`seat.${last}`);
+  const oldToken = !viewerOnly && last && read(seatKey(last));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
     const joining = mode === 'join';
-    const known = joining && role === 'player' && read(`seat.${code}`);
-    if (known) { onEnter({ code, token: known }); return; }
+    const known = joining && role !== 'tv' && read(seatKey(code, role));
+    if (known) { onEnter({ code, token: known }, role); return; }
     setLoading(true);
     const url = joining ? `/api/rooms/${encodeURIComponent(code)}/join` : '/api/rooms';
     const data = joining ? { name: role === 'player' ? name : t(role === 'tv' ? 'tv' : 'watch'), role, ...(role === 'tv' ? { pairing } : {}) }
@@ -135,34 +153,42 @@ function Home({ t, language, invited, last, walkthroughPaused, onEnter, onError 
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const output = await res.json() as { ok: true; data: Session } | { ok: false; code: ErrorCode };
-      if (output.ok) { if (role === 'player' || !joining) save('name', name.trim()); onEnter(output.data); }
+      if (output.ok) {
+        if (role === 'player' || !joining) save('name', name.trim());
+        onEnter(output.data, joining ? role : 'player');
+      }
       else onError(output.code);
     } catch { onError('offline'); }
     finally { setLoading(false); }
   }
 
-  return <main className="landing" id="main">
+  return <main className={viewerOnly ? 'viewer-entry' : 'landing'} id="main">
     <section className="home-copy">
-      <p className="eyebrow"><span aria-hidden="true" />{t('eyebrow')}</p>
-      <h1>{t('headline')}</h1>
-      <p className="lede">{t('intro')}</p>
-      <dl className="facts">
-        <div><dd>19</dd><dt>{t('roundsLabel')}</dt></div>
-        <div><dd>10:00</dd><dt>{t('bankLabel')}</dt></div>
-        <div><dd>2–16</dd><dt>{t('playersLabel')}</dt></div>
-      </dl>
+      {viewerOnly ? <>
+        <h1>{t(entryRole === 'tv' ? 'tv' : 'watch')}</h1>
+        {entryRole === 'tv' && <p className="lede">{t('tvEntryHint')}</p>}
+      </> : <>
+        <p className="eyebrow"><span aria-hidden="true" />{t('eyebrow')}</p>
+        <h1>{t('headline')}</h1>
+        <p className="lede">{t('intro')}</p>
+        <dl className="facts">
+          <div><dd>19</dd><dt>{t('roundsLabel')}</dt></div>
+          <div><dd>10:00</dd><dt>{t('bankLabel')}</dt></div>
+          <div><dd>2–16</dd><dt>{t('playersLabel')}</dt></div>
+        </dl>
+      </>}
       <div className="entry-form">
-        <div className="segmented" aria-label={t('enterRoom')}>
+        {!viewerOnly && <div className="segmented" aria-label={t('enterRoom')}>
           <button type="button" aria-pressed={mode === 'create'} onClick={() => setMode('create')}>{t('create')}</button>
           <button type="button" aria-pressed={mode === 'join'} onClick={() => setMode('join')}>{t('join')}</button>
-        </div>
+        </div>}
         <form onSubmit={submit}>
-          {mode === 'join' && <div className="join-fields">
+          {mode === 'join' && <div className={viewerOnly ? undefined : 'join-fields'}>
             <label>{t('code')}<input value={code} autoCapitalize="characters" spellCheck={false} required maxLength={5} minLength={5}
               onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, ''))} /></label>
-            <label>{t('joinAs')}<select value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
+            {!viewerOnly && <label>{t('joinAs')}<select value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
               <option value="player">{t('play')}</option><option value="spectator">{t('watch')}</option><option value="tv">{t('tv')}</option>
-            </select></label>
+            </select></label>}
           </div>}
           {(mode === 'create' || role === 'player') && <label>{t('name')}<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="nickname" placeholder={t('nameHint')} maxLength={24} required /></label>}
           {mode === 'join' && role === 'tv' && <label>{t('tvCode')}<input value={pairing} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required onChange={(event) => setPairing(event.target.value.replace(/\D/g, ''))} /></label>}
@@ -171,6 +197,6 @@ function Home({ t, language, invited, last, walkthroughPaused, onEnter, onError 
       </div>
       {oldToken && <button className="text-button resume" onClick={() => onEnter({ code: last, token: oldToken })}>{t('resume', { code: last })}</button>}
     </section>
-    <RulesWalkthrough key={language} t={t} language={language} instrument suspended={walkthroughPaused} />
+    {!viewerOnly && <RulesWalkthrough key={language} t={t} language={language} instrument suspended={walkthroughPaused} />}
   </main>;
 }

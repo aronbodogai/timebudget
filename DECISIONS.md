@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-11-29
+
+- Let anyone with the room code choose Spectate or open `/watch?room=CODE`. Keep observer credentials separate from player and TV credentials. Show observers the latest settled balances and update them with each published result.
+- Make each Time Bank walkthrough marker jump to the start of its corresponding narration section and play it.
+- Open TV pairing directly at `/tv`. Keep the room code in the URL after pairing so the TV can reconnect after reloading. Store TV and player credentials separately so both can join the same room from one browser.
+- Use the Time Budget amber stopwatch on a dark tile for the browser favicon.
+
 ## 2026-11-28
 
 - Keep the user's 19 rounds and 10-minute starting bank for production. A round begins with a five-second entry window. Holding through the deadline commits the player and starts charging their bank. An early release passes for free and ends that player's entry for this round.
@@ -17,7 +24,3 @@
 - Put the Time Bank playback controls above the dial. Show the Play, Pause, or Restart label next to its icon.
 - Use Cloudflare Workers Builds for production pushes to `main`. GitHub Actions runs the required quality checks before pull requests can merge.
 - Auto-merge pull requests once the required checks pass unless the owner asks to hold a release. Verify the Cloudflare deployment afterward.
-
-## 2026-11-29
-
-- Use the Time Budget amber stopwatch on a dark tile for the browser favicon.

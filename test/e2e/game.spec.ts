@@ -10,7 +10,7 @@ function track(page: Page) {
   return frames;
 }
 
-test('keeps the Time Bank controls and round markers visible across breakpoints', async ({ page }) => {
+test('keeps the Time Bank controls visible and jumps to the selected narration section', async ({ page }) => {
   await page.goto('/');
   const bank = page.locator('.hero-instrument');
   await expect(bank).toBeVisible();
@@ -43,21 +43,35 @@ test('keeps the Time Bank controls and round markers visible across breakpoints'
   await expect(audio).toHaveJSProperty('muted', true);
   await bank.getByRole('button', { name: 'Unmute rules narration' }).click();
   await expect(volume).toHaveValue('37');
-  await play.click();
+  const sections = bank.getByRole('group', { name: 'Rules walkthrough sections' });
+  await expect(sections.getByRole('button')).toHaveCount(10);
+  const sectionSix = sections.getByRole('button', { name: /^Section 6\./ });
+  await sectionSix.click();
+  await expect(sectionSix).toHaveAttribute('aria-current', 'step');
+  await expect(bank.locator('.rules-caption')).toHaveText('Keep holding to begin spending time from your bank.');
+  await expect(audio).toHaveAttribute('src', /\/s6\.mp3/);
+  await expect(audio).toHaveJSProperty('paused', false);
+  const sectionThree = sections.getByRole('button', { name: /^Section 3\./ });
+  await sectionThree.press('Enter');
+  await expect(sectionThree).toHaveAttribute('aria-current', 'step');
+  await expect(bank.locator('.rules-caption')).toHaveText('There are nineteen rounds in the auction.');
+  await expect(audio).toHaveAttribute('src', /\/s3\.mp3/);
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bank.getByRole('button', { name: 'Play rules walkthrough' })).toBeVisible();
 });
 
-test('plays all nineteen rounds on phone with two guests and a TV', async ({ browser, page: host }) => {
+test('plays all nineteen rounds on phone with guests, an observer, and a TV', async ({ browser, page: host }) => {
   const firstContext = await browser.newContext({ viewport: { width: 360, height: 820 }, hasTouch: true, locale: 'en' });
   const secondContext = await browser.newContext({ viewport: { width: 375, height: 820 }, hasTouch: true, locale: 'ko' });
   const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'hu' });
-  const [first, second, tv] = await Promise.all([firstContext.newPage(), secondContext.newPage(), tvContext.newPage()]);
-  const streams = [track(host), track(first), track(second), track(tv)];
+  const [first, second, tv, observer] = await Promise.all([firstContext.newPage(), secondContext.newPage(), tvContext.newPage(), firstContext.newPage()]);
+  const firstStream = track(first);
+  const observerStream = track(observer);
+  const streams = [track(host), firstStream, track(second), track(tv), observerStream];
   const consoleErrors: string[] = [];
-  for (const page of [host, first, second, tv]) page.on('pageerror', (error) => consoleErrors.push(error.message));
+  for (const page of [host, first, second, tv, observer]) page.on('pageerror', (error) => consoleErrors.push(error.message));
   try {
     await host.goto('/');
     if (process.env.UI_REVIEW) await host.screenshot({ path: 'test-results/timebudget-desktop.png' });
@@ -65,6 +79,7 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
     await host.getByRole('button', { name: 'Create room' }).click();
     await host.getByRole('button', { name: 'I’m ready' }).click();
     const url = host.url();
+    const code = new URL(url).searchParams.get('room')!;
     const invite = host.getByRole('button', { name: 'Invite players' });
     await invite.press('Enter');
     await expect(host.getByRole('img', { name: /QR code/ })).toBeVisible();
@@ -90,10 +105,17 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
         await second.getByRole('button', { name: 'I’m ready' }).click();
       })(),
       (async () => {
-        await tv.goto(url);
-        await tv.getByRole('combobox', { name: 'Csatlakozás mint' }).selectOption('tv');
+        await tv.goto('/tv');
+        await expect(tv.getByRole('heading', { name: 'TV-kijelző' })).toBeVisible();
+        await expect(tv.getByLabel('Szobakód')).toHaveValue('');
+        await tv.goto(`/tv?room=${code}`);
+        await expect(tv.getByLabel('Szobakód')).toHaveValue(code);
         await tv.getByLabel('TV párosítási kódja').fill(pairCode);
         await tv.getByRole('button', { name: 'Csatlakozás a szobához' }).click();
+        await expect(tv.locator('.tv-room')).toBeVisible();
+        await expect(tv).toHaveURL(`/tv?room=${code}`);
+        await tv.reload();
+        await expect(tv.locator('.tv-room')).toBeVisible();
       })(),
     ]);
     await expect(tv.getByRole('heading', { name: 'Lobby' })).toBeVisible();
@@ -110,8 +132,23 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
     await first.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await first.mouse.down();
     await expect(first.getByRole('button', { name: 'Release to stop' })).toBeVisible();
+    // Hold beyond the entry boundary so the bid spends a measurable amount.
+    await first.waitForTimeout(150);
     await first.mouse.up();
-    await expect(first.getByText('Mina wins the round.')).toBeVisible();
+    await expect.poll(() => firstStream.some((frame) => frame.type === 'view'
+      && frame.view.mine !== null && frame.view.history[0]?.winner === frame.view.mine.id)).toBe(true);
+    await observer.goto(`/watch?room=${code}`);
+    await expect(observer.getByLabel('Room code')).toHaveValue(code);
+    await observer.getByRole('button', { name: 'Join room' }).click();
+    await expect(observer.getByRole('columnheader', { name: 'Time left' })).toBeVisible();
+    await expect(observer.getByRole('button', { name: 'Hold to bid' })).toHaveCount(0);
+    await expect.poll(() => observerStream.some((frame) => frame.type === 'view'
+      && frame.view.role === 'spectator'
+      && frame.view.players.some((player) => player.name === 'Mina' && player.bank !== undefined && player.bank < 5000))).toBe(true);
+    await observer.reload();
+    await expect(observer.getByRole('columnheader', { name: 'Time left' })).toBeVisible();
+    await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
+    await expect(tv.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
     await second.reload();
     await expect(second.getByText('Sam', { exact: false })).toBeVisible();
     await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
@@ -127,10 +164,11 @@ test('plays all nineteen rounds on phone with two guests and a TV', async ({ bro
         expect(JSON.stringify(frame)).not.toMatch(/"(?:bids|seed|revealAt|botReleaseAt|hash|principal|credentials)":/);
         if (frame.type !== 'view') continue;
         if (frame.view.status !== 'finished') {
-          expect(JSON.stringify(frame.view)).not.toMatch(/"(?:bank|spent)":/);
+          expect(JSON.stringify(frame.view)).not.toMatch(/"spent":/);
+          expect(frame.view.players.every(({ bank }) => bank !== undefined)).toBe(frame.view.role === 'spectator');
           expect(frame.view.version).toMatch(/^\d+:(?:idle|held|out|done)?:(?:true|false)?$/);
         }
-        if (frame.view.role === 'tv') expect(frame.view.mine).toBeNull();
+        if (frame.view.role !== 'player') expect(frame.view.mine).toBeNull();
       }
     }
     expect(consoleErrors).toEqual([]);
