@@ -7,7 +7,7 @@
 - Make each Time Bank walkthrough marker jump to the start of its corresponding narration section and play it.
 - Open TV pairing directly at `/tv`. Keep the room code in the URL after pairing so the TV can reconnect after reloading. Store TV and player credentials separately so both can join the same room from one browser.
 - Let the host scan the TV's QR code and approve the connection from the browser where they created the room. The code authorizes a single room for five minutes. The TV redeems approval using a separate credential and can still use the six-digit form.
-- Use the Time Budget amber stopwatch on a dark tile for the browser favicon.
+- Use a transparent Time Budget favicon. Outline the amber stopwatch in charcoal so it stays legible on light and dark browser tabs.
 
 ## 2026-11-28
 
