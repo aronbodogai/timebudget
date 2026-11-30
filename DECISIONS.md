@@ -3,6 +3,8 @@
 ## 2026-11-30
 
 - Share the animated Time Bank walkthrough between the landing page and rules dialog. Number the chapter buttons and make the written rules and video expandable. Step nine covers elimination across captions, narration, and videos.
+- Replace the visible chapter numbers and counter with progress marks. Keep chapter numbers and captions in the accessible button names.
+- Use each browser's language preference throughout the game and remove the room language control from the lobby. Retain the room language field for API and replay compatibility.
 
 ## 2026-11-29
 

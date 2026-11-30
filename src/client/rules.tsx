@@ -187,7 +187,7 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
   const visual = scenes[caption];
   return <div className={`walkthrough ${instrument ? 'hero-instrument' : 'lesson'}`} lang={language} data-playing={playing}>
     {firstClip && <audio ref={audio} src={firstClip} preload="auto" />}
-    <div className="instrument-top"><span>{t('demo')}</span><span aria-hidden="true">{scene + 1} / {captions.length}</span></div>
+    <div className="instrument-top">{t('demo')}</div>
     <div className="playback-controls">
       <button type="button" className="primary playback-button" onClick={toggle}>
         <span aria-hidden="true">{playing ? 'Ⅱ' : ended ? '↻' : '▶'}</span><span>{playLabel}</span>
@@ -212,14 +212,13 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
       </div>
     </div>
     <div className="rules-caption" aria-live="polite" aria-atomic="true"><p key={caption}>{t(caption)}</p></div>
-    <div className="instrument-foot">
-      <div className="scene-track" role="group" aria-label={t('rulesSections')} style={{ '--count': captions.length } as CSSProperties}>
-        {captions.map((key, index) => {
-          const label = t('rulesSection', { section: index + 1, caption: t(key) });
-          return <button key={key} type="button" aria-current={index === scene ? 'step' : undefined}
-            aria-label={label} title={label} onClick={() => goToSection(index)}>{index + 1}</button>;
-        })}
-      </div>
+    <div className="instrument-foot scene-track" role="group" aria-label={t('rulesSections')} style={{ '--count': captions.length } as CSSProperties}>
+      {captions.map((key, index) => {
+        const text = t(key);
+        const label = t('rulesSection', { section: index + 1, caption: text });
+        return <button key={key} type="button" aria-current={index === scene ? 'step' : undefined}
+          aria-label={label} title={text} onClick={() => goToSection(index)} />;
+      })}
     </div>
   </div>;
 }
