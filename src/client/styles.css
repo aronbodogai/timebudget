@@ -108,9 +108,7 @@ label input::placeholder { color: var(--muted); }
 
 .walkthrough { width: 100%; min-width: 0; display: grid; gap: 12px; padding: clamp(12px, 2vw, 22px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .lesson { --dial-size: 192px; --dial-font: 2.15rem; padding: 12px; border-radius: var(--r-md); background: var(--inset); }
-.instrument-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font: 700 .83rem var(--mono); }
-.instrument-top span:first-child { color: var(--amber); letter-spacing: .1em; }
-.instrument-top span:last-child { white-space: nowrap; }
+.instrument-top { color: var(--amber); font: 700 .83rem var(--mono); letter-spacing: .1em; }
 .instrument-stage {
   container-type: inline-size;
   display: grid;
@@ -143,11 +141,10 @@ label input::placeholder { color: var(--muted); }
 .round-track i { height: 5px; border-radius: 2px; background: var(--border); }
 .round-track .past { background: var(--muted); }
 .round-track .current { background: var(--amber); }
-.scene-track button { display: grid; place-items: center; gap: 4px; padding: 6px 0; border: 1px solid transparent; border-radius: var(--r-sm); background: var(--raised); color: var(--muted); font: 700 .76rem var(--mono); transition: color .18s, background .18s, border-color .18s; }
-.scene-track button::after { content: ''; width: 48%; height: 2px; border-radius: 2px; background: var(--border); }
-.scene-track button:hover { color: var(--text); border-color: var(--indigo); }
-.scene-track button[aria-current='step'] { color: var(--amber); border-color: currentColor; background: var(--inset); }
-.scene-track button[aria-current='step']::after { background: currentColor; }
+.scene-track button { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); }
+.scene-track button::before { content: ''; width: 78%; height: 4px; border-radius: 4px; background: currentColor; transition: width .18s, background-color .18s; }
+.scene-track button:hover, .scene-track button:focus-visible { color: var(--indigo); }
+.scene-track button[aria-current='step']::before { width: 100%; height: 6px; background: var(--amber); }
 .scene-track button:focus-visible { outline-offset: 0; }
 
 .room-shell { padding: 20px 0 38px; }

@@ -11,7 +11,7 @@ function track(page: Page) {
 }
 
 async function hold(page: Page) {
-  const bid = page.getByRole('button', { name: 'Hold to bid' });
+  const bid = page.locator('.bid-button');
   await expect(bid).toBeEnabled();
   const point = await bid.evaluate((button) => {
     button.scrollIntoView({ block: 'nearest' });
@@ -58,6 +58,7 @@ test('keeps the Time Bank controls visible and jumps to the selected narration s
   await expect(volume).toHaveValue('37');
   const sections = bank.getByRole('group', { name: 'Rules walkthrough sections' });
   await expect(sections.getByRole('button')).toHaveCount(10);
+  await expect(sections).toHaveText('');
   const sectionSix = sections.getByRole('button', { name: /^Section 6\./ });
   await sectionSix.click();
   await expect(sectionSix).toHaveAttribute('aria-current', 'step');
@@ -104,6 +105,7 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await host.getByLabel('Display name').fill('Alex');
     await host.getByRole('button', { name: 'Create room' }).click();
     await host.getByRole('button', { name: 'I’m ready' }).click();
+    await expect(host.locator('.host-controls').getByRole('combobox')).toHaveCount(0);
     const url = host.url();
     const code = new URL(url).searchParams.get('room')!;
     const invite = host.getByRole('button', { name: 'Invite players' });
@@ -128,7 +130,7 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
         await second.goto(url);
         await second.getByLabel('표시 이름').fill('Sam');
         await second.getByRole('button', { name: '방 참가하기' }).click();
-        await second.getByRole('button', { name: 'I’m ready' }).click();
+        await second.getByRole('button', { name: '준비됐어요' }).click();
       })(),
       (async () => {
         await tv.goto('/tv');
@@ -144,8 +146,16 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
         await expect(tv.locator('.tv-room')).toBeVisible();
       })(),
     ]);
-    await expect(tv.getByRole('heading', { name: 'Lobby' })).toBeVisible();
-    await expect(second.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(tv.getByRole('heading', { name: 'Váró' })).toBeVisible();
+    await expect(second.getByRole('heading', { name: '대기실' })).toBeVisible();
+    const guestLanguage = second.locator('header').getByRole('combobox');
+    await expect(guestLanguage).toHaveValue('ko');
+    await guestLanguage.selectOption('hu');
+    await expect(second.getByRole('heading', { name: 'Váró' })).toBeVisible();
+    await expect(host.getByRole('heading', { name: 'Lobby' })).toBeVisible();
+    await second.reload();
+    await expect(second.getByRole('heading', { name: 'Váró' })).toBeVisible();
+    await guestLanguage.selectOption('ko');
     await expect(first.getByText('Mina', { exact: false })).toBeVisible();
     expect(await first.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await host.getByRole('button', { name: 'Start game' }).click();
@@ -176,7 +186,7 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await observer.reload();
     await expect(observer.getByRole('columnheader', { name: 'Time left' })).toBeVisible();
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
-    await expect(tv.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
+    await expect(tv.locator('.scoreboard').getByRole('columnheader', { name: 'Hátralévő idő' })).toHaveCount(0);
     await second.reload();
     await expect(second.getByText('Sam', { exact: false })).toBeVisible();
     for (let round = 2; round <= 19; round++) {
@@ -185,7 +195,7 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
       await expect(host.locator('.entry-count')).toBeVisible();
       await Promise.all([host.mouse.up(), first.mouse.up(), second.mouse.up()]);
     }
-    await expect(tv.getByRole('heading', { name: 'Auction complete' })).toBeVisible({ timeout: 45_000 });
+    await expect(tv.getByRole('heading', { name: 'Az aukció véget ért' })).toBeVisible({ timeout: 45_000 });
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
     await expect(host.getByText('Earns 1 Piece')).toBeVisible();
     await expect(host.getByText('No elimination')).toBeVisible();

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MutableRefObject } from 'react';
-import { languages, MAX_BANK_MINUTES, MAX_PLAYERS, MAX_ROUNDS, type Language } from '../shared/game';
-import { languageNames, type Translate } from '../shared/i18n';
+import { MAX_BANK_MINUTES, MAX_PLAYERS, MAX_ROUNDS, type Language } from '../shared/game';
+import type { Translate } from '../shared/i18n';
 import type { RoomView } from '../shared/projection';
 import type { ErrorCode, Session } from '../shared/protocol';
 import { timeDisplay, useRoom, type Input } from './connection';
 import { Dialog, RulesDialog } from './rules';
 
 type Props = {
-  session: Session; t: Translate; language: Language; onLanguage: (language: Language) => void;
+  session: Session; t: Translate; language: Language;
   onLeave: () => void; onError: (code: ErrorCode) => void;
 };
 
@@ -15,13 +15,11 @@ function hasRead(code: string) {
   try { return sessionStorage.getItem(`timebudget.rules.${code}`) === 'yes'; } catch { return false; }
 }
 
-export function RoomScreen({ session, t, language, onLanguage, onLeave, onError }: Props) {
+export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
   const { view, status, send, offset, pairing, retry } = useRoom(session, onError);
   const [showRules, setShowRules] = useState(() => !hasRead(session.code));
   const [dialog, setDialog] = useState<'invite' | 'pairing' | null>(null);
   const [notice, setNotice] = useState('');
-  const roomLanguage = view?.language;
-  useEffect(() => { if (roomLanguage) onLanguage(roomLanguage); }, [onLanguage, roomLanguage]);
   const connected = status === 'connected';
   const format = view && t('roomFormat', { rounds: view.rules.rounds, time: timeDisplay(view.rules.bankMs, language) });
   const closeRules = () => {
@@ -62,9 +60,6 @@ export function RoomScreen({ session, t, language, onLanguage, onLeave, onError 
               <button className="secondary" disabled={!connected || view.players.length >= MAX_PLAYERS} onClick={() => send({ type: 'add_bot', name: t('botName', { number: view.players.filter(({ kind }) => kind === 'bot').length + 1 }) })}>{t('addBot')}</button>
               <button className="secondary" disabled={!connected} onClick={() => { if (send({ type: 'pair_tv' })) setDialog('pairing'); }}>{t('pairing')}</button>
             </div>
-            <label>{t('language')}<select value={view.language} disabled={!connected} onChange={(event) => send({ type: 'setup', language: event.target.value as Language })}>
-              {languages.map((item) => <option key={item} value={item} lang={item}>{languageNames[item]}</option>)}
-            </select></label>
             <label className="toggle"><input type="checkbox" checked={view.agentsAllowed} disabled={!connected} onChange={(event) => send({ type: 'setup', agentsAllowed: event.target.checked })} />{t('agents')}</label>
             <AuctionSettings view={view} t={t} connected={connected} send={send} />
             {view.players.length < 2 && <p className="small">{t('needSeats')}</p>}

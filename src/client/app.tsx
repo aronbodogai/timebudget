@@ -43,22 +43,19 @@ const startingLanguage = () => languages.find((language) => language === (read('
 
 export function App() {
   const [language, setLanguage] = useState<Language>(startingLanguage);
-  const [roomLanguage, setRoomLanguage] = useState<Language | null>(null);
   const [route, setRoute] = useState(currentRoute);
   const [session, setSession] = useState(() => sessionFor(route));
   const [last, setLast] = useState(() => read('last') ?? '');
   const [theme, setTheme] = useState(() => read('theme') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
   const [help, setHelp] = useState(false);
   const [issue, setIssue] = useState<ErrorCode | null>(null);
-  const locale = roomLanguage ?? language;
-  const t = useMemo(() => translator(locale), [locale]);
+  const t = useMemo(() => translator(language), [language]);
 
-  useEffect(() => { document.documentElement.lang = locale; document.title = t('app'); }, [locale, t]);
+  useEffect(() => { document.documentElement.lang = language; document.title = t('app'); }, [language, t]);
   useEffect(() => { document.documentElement.dataset.theme = theme; save('theme', theme); }, [theme]);
   useEffect(() => {
     const pop = () => {
       const next = currentRoute();
-      setRoomLanguage(null);
       setRoute(next);
       setSession(sessionFor(next));
     };
@@ -83,7 +80,6 @@ export function App() {
   const goHome = () => {
     history.pushState(null, '', '/');
     setSession(null);
-    setRoomLanguage(null);
     setRoute(currentRoute());
     setIssue(null);
   };
@@ -110,7 +106,7 @@ export function App() {
         <button className="text-button help" onClick={() => setHelp(true)}>{t('help')}</button>
         <label className="language-control">
           <span className="sr-only">{t('language')}</span>
-          <select value={locale} disabled={roomLanguage !== null} onChange={(event) => {
+          <select value={language} onChange={(event) => {
             const next = event.target.value as Language;
             setLanguage(next); save('language', next);
           }}>{languages.map((item) => <option key={item} value={item} lang={item}>{languageNames[item]}</option>)}</select>
@@ -121,14 +117,14 @@ export function App() {
       </div>
     </header>
     {route.approval ? <TvApproval key={route.approval} t={t} id={route.approval} host={hostToken ? { code: last, token: hostToken } : null} />
-      : session ? <RoomScreen key={`${route.role}:${session.code}`} session={session} t={t} language={locale} onLanguage={setRoomLanguage} onLeave={goHome} onError={setIssue} />
+      : session ? <RoomScreen key={`${route.role}:${session.code}`} session={session} t={t} language={language} onLeave={goHome} onError={setIssue} />
       : <Home key={`${route.role}:${route.code}`} t={t} language={language} invited={route.code} entryRole={route.role} last={last} walkthroughPaused={help} onEnter={enter} onError={setIssue} />}
     <footer className="site-footer">
       <a href={repo} aria-label={t('repo')}><span className="repo-icon" aria-hidden="true">⌘</span>{t('repo')}</a>
       <div className="footer-credits"><span>{t('rulesNarrationTitle')}</span><span>{t('codedBy')}</span></div>
       <span>{t('version', { version: pkg.version })}</span>
     </footer>
-    {help && <RulesDialog t={t} language={locale} gate={false} close={() => setHelp(false)} />}
+    {help && <RulesDialog t={t} language={language} gate={false} close={() => setHelp(false)} />}
     {issue && <div className="toast" role="alert"><span>{t(`errors.${issue}`)}</span><button className="icon-button" aria-label={t('close')} onClick={() => setIssue(null)}>×</button></div>}
   </div>;
 }
