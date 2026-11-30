@@ -100,8 +100,7 @@
   "timeLeft": "Hátralévő idő",
   "replay": "Visszajátszás letöltése",
   "home": "Vissza a kezdőlapra",
-  "video": "A szabálybemutató lejátszása",
-  "rulesFilm": "A játékszabályok videón",
+  "playRules": "A szabálybemutató lejátszása",
   "rulesText": "Az összes szabály elolvasása",
   "pause": "A szabálybemutató szüneteltetése",
   "restart": "A szabálybemutató újraindítása",
@@ -150,7 +149,7 @@
     "s6": "Ha tovább nyomod, az időkereted fogyni kezd.",
     "s7": "Bármikor elengedheted a gombot a licit lezárásához.",
     "s8": "A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak.",
-    "s9": "A legkevesebb zsetonnal kiesel.",
+    "s9": "A legtöbb győzelmi zsetont szerző játékos nyer. A legkevesebb zsetont szerző játékos kiesik.",
     "s10": "Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény."
   }
 }

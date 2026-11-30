@@ -105,8 +105,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | timeLeft | Time left | Hátralévő idő |
 | replay | Download replay | Visszajátszás letöltése |
 | home | Back to home | Vissza a kezdőlapra |
-| video | Play rules walkthrough | A szabálybemutató lejátszása |
-| rulesFilm | Rules video | A játékszabályok videón |
+| playRules | Play rules walkthrough | A szabálybemutató lejátszása |
 | rulesText | Read all rules | Az összes szabály elolvasása |
 | pause | Pause rules walkthrough | A szabálybemutató szüneteltetése |
 | restart | Restart rules walkthrough | A szabálybemutató újraindítása |
@@ -152,5 +151,5 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | ex.s6 | Keep holding to begin spending time from your bank. | Ha tovább nyomod, az időkereted fogyni kezd. |
 | ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |
 | ex.s8 | The longest bid wins a victory token. Bids stay private. | A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak. |
-| ex.s9 | The fewest tokens means elimination. | A legkevesebb zsetonnal kiesel. |
+| ex.s9 | The player with the most victory tokens wins the game. The player with the fewest is eliminated. | A legtöbb győzelmi zsetont szerző játékos nyer. A legkevesebb zsetont szerző játékos kiesik. |
 | ex.s10 | Remaining time breaks ties. If that is equal too, the result is a tie. | Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény. |

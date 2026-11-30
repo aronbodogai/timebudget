@@ -44,7 +44,7 @@ Adapted from the imported Mystery Stock Market requirements for the Time Budget 
 | NFR-UX-1 | Phone at 360 px and up, desktop through 1920 px, and TV at 1920×1080 from 3 m. No horizontal scrolling. | Browser emulation and a TV check. |
 | NFR-UX-2 | WCAG 2.2 AA contrast, keyboard controls, accessible names, and text cues for phase and results | Automated accessibility audit and keyboard-only playthrough. |
 | NFR-UX-3 | `DESIGN.md` defines `:root` tokens and dark and light modes. Reserve indigo for interactions. | Review home, lobby, and auction in both themes. |
-| NFR-UX-4 | A new player understands the game in ≤ 2 minutes. Offer a rules video and written rules when entering. | Observe a first-time player on a phone. |
+| NFR-UX-4 | A new player understands the game in ≤ 2 minutes. Offer an interactive walkthrough and written rules when entering. | Observe a first-time player on a phone. |
 | NFR-UX-5 | Pop-ups support Close, Escape, and click outside. The one-time rules gate uses its acknowledgement button. | Test each dialog. |
 | NFR-UX-6 | Interactive touch targets measure ≥ 44×44 px | Measure on phone layouts. |
 | NFR-UX-7 | The same-origin browser favicon uses a transparent background and remains legible on light and dark browser tabs. Include 16, 32, and 48 px sizes. | Decode the icon from the live page, inspect transparency at each size, and preview it on light and dark surfaces. |

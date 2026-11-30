@@ -207,7 +207,6 @@ dialog::backdrop { background: #090911ce; }
 .dialog-body p { line-height: 1.45; }
 .rules-option { padding-inline: 12px; background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .rules-option summary { align-content: center; min-height: 44px; cursor: pointer; color: var(--indigo); font-weight: 720; }
-.rules-video video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--inset); }
 .playback-controls, .playback-audio { display: flex; align-items: center; gap: 8px; }
 .playback-audio { flex: 0 1 162px; min-width: 100px; max-width: 43%; }
 .playback-audio .icon-button { font-size: 1rem; }
