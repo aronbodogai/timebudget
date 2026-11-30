@@ -33,7 +33,7 @@ export function project(game: Game, viewer: Viewer) {
     language: game.language,
     rules: game.rules,
     agentsAllowed: game.agentsAllowed,
-    host: player?.id === game.host,
+    host: viewer.role !== 'tv' && viewer.seat === game.host,
     role: viewer.role,
     players,
     mine,

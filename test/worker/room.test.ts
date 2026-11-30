@@ -28,6 +28,34 @@ async function connect(session: Session) {
 const view = (frames: ServerMessage[]) => frames.filter((frame) => frame.type === 'view').at(-1);
 
 describe('Durable Object transport', () => {
+  it('lets an observer host manage the room while keeping bidding and ordinary spectators separate', async () => {
+    const host = await seat(await SELF.fetch('http://localhost/api/rooms', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
+      body: JSON.stringify({ role: 'spectator', language: 'en', agentsAllowed: false }),
+    }));
+    const guest = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Guest', role: 'player' }));
+    const watcher = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Watcher', role: 'spectator' }));
+    const [control, player, publicView] = await Promise.all([connect(host), connect(guest), connect(watcher)]);
+    try {
+      expect(view(control.frames)?.view).toMatchObject({ role: 'spectator', host: true, mine: null, players: [{ id: 's1', name: 'Guest' }] });
+      expect(view(publicView.frames)?.view).toMatchObject({ role: 'spectator', host: false, mine: null });
+      publicView.send({ type: 'add_bot', name: 'Unauthorized bot', seq: 1 });
+      await expect.poll(() => publicView.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
+      control.send({ type: 'setup', rounds: 1, bankMs: 1000, seq: 1 });
+      await expect.poll(() => view(player.frames)?.view.rules).toMatchObject({ rounds: 1, bankMs: 1000 });
+      control.send({ type: 'start', seq: 2 });
+      await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'need_players' });
+      control.send({ type: 'add_bot', name: 'Bot', seq: 3 });
+      await expect.poll(() => view(control.frames)?.view.players.map(({ name }) => name)).toEqual(['Guest', 'Bot']);
+      control.send({ type: 'start', seq: 4 });
+      await expect.poll(() => view(control.frames)?.view.round?.phase).toBe('ready');
+      control.send({ type: 'press', round: 1, seq: 5 });
+      await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
+      player.send({ type: 'press', round: 1, seq: 1 });
+      await expect.poll(() => view(control.frames)?.view.round?.phase).toBe('entry');
+    } finally { control.socket.close(); player.socket.close(); publicView.socket.close(); }
+  });
+
   it('requires the room host to approve the TV request and redeems it consistently across retries', async () => {
     const host = await seat(await post('/api/rooms', { name: 'Host', language: 'en', agentsAllowed: false }));
     const guest = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Guest', role: 'player' }));

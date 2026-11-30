@@ -22,6 +22,7 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
   const [dialog, setDialog] = useState<'invite' | 'pairing' | null>(null);
   const [notice, setNotice] = useState('');
   const connected = status === 'connected';
+  const observingHost = view?.host && view.role === 'spectator';
   const format = view && t('roomFormat', { rounds: view.rules.rounds, time: timeDisplay(view.rules.bankMs, language) });
   const closeRules = () => {
     try { sessionStorage.setItem(`timebudget.rules.${session.code}`, 'yes'); } catch { /* In-memory dismissal still works. */ }
@@ -55,7 +56,7 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
         {view.status === 'lobby' ? <div className="lobby-content">
           <h1>{t('lobby')}</h1>
           <div className="display-code" aria-label={t('code')}>{session.code}</div>
-          <p className="lede">{t(view.host ? 'invite' : 'waiting')}</p>
+          <p className="lede">{t(observingHost ? 'hostingObserver' : view.host ? 'invite' : 'waiting')}</p>
           <p className="small">{format}</p>
           {view.role === 'player' && <p className="small">{t('spendingNotice')}</p>}
           {view.role !== 'tv' && <button className="secondary" onClick={() => setDialog('invite')}>{t('invite')}</button>}

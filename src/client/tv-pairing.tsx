@@ -75,7 +75,7 @@ export function TvPairing({ t, onEnter }: { t: Translate; onEnter: (session: Ses
   </div>;
 }
 
-export function TvApproval({ t, id, host }: { t: Translate; id: string; host: Session | null }) {
+export function TvApproval({ t, id, host }: { t: Translate; id: string; host: (Session & { roomUrl: string }) | null }) {
   const [sending, setSending] = useState(false);
   const [approved, setApproved] = useState(false);
   const [error, setError] = useState<ErrorCode>();
@@ -104,7 +104,7 @@ export function TvApproval({ t, id, host }: { t: Translate; id: string; host: Se
           <button className="primary full" disabled={sending} onClick={() => void approve()}>{t('tvApprove')}</button>
           {error && <p className="small" role="alert">{t(error === 'pair_invalid' ? 'tvQrExpired' : error === 'forbidden' ? 'tvApproveHostHint' : `errors.${error}`)}</p>}
         </div> : <p className="lede">{t('tvApproveHostHint')}</p>}
-      {approved && host && <a className="text-button" href={`/?room=${host.code}`}>{t('tvBackToRoom')}</a>}
+      {approved && host && <a className="text-button" href={host.roomUrl}>{t('tvBackToRoom')}</a>}
     </section>
   </main>;
 }
