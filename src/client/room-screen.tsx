@@ -47,7 +47,9 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
       <span className={`connection ${connected ? 'connected' : ''}`} role="status"><i />{t(connected ? 'open' : status === 'replaced' ? 'replaced' : status === 'expired' ? 'errors.not_found' : 'reconnect')}</span>
     </div>
     {(status === 'replaced' || status === 'expired') && <div className="connection-actions"><button className="secondary" onClick={retry}>{t('retry')}</button><button className="text-button" onClick={onLeave}>{t('home')}</button></div>}
-    {view && <div className="room-grid">
+    {view?.status === 'finished'
+      ? <AuctionResults t={t} view={view} language={language} onLeave={onLeave} onDownload={download} />
+      : view && <div className="room-grid">
       <section className="room-main">
         {view.status === 'lobby' ? <div className="lobby-content">
           <h1>{t('lobby')}</h1>
@@ -64,17 +66,6 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
             <AuctionSettings view={view} t={t} connected={connected} send={send} />
             {view.players.length < 2 && <p className="small">{t('needSeats')}</p>}
           </div>}
-        </div> : view.status === 'finished' ? <div className="final-content">
-          <p className="eyebrow"><span aria-hidden="true" />{t('round', { round: view.round?.number ?? view.rules.rounds, total: view.rules.rounds })}</p>
-          <h1>{t('complete')}</h1>
-          <div className="outcomes">
-            <div><span>{t(view.outcome?.piece ? 'piece' : 'pieceUnawarded')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.piece)?.name ?? t('tie')}</strong></div>
-            <div><span>{t(view.outcome?.eliminated ? 'eliminated' : 'noElimination')}</span><strong>{view.players.find(({ id }) => id === view.outcome?.eliminated)?.name ?? t('tie')}</strong></div>
-          </div>
-          <div className="host-options">
-            {view.host && <button className="secondary" onClick={() => void download()}>{t('replay')}</button>}
-            <button className="primary" onClick={onLeave}>{t('home')}</button>
-          </div>
         </div> : <Auction t={t} language={language} view={view} offset={offset} send={send} connected={connected} />}
       </section>
       <Scoreboard view={view} t={t} language={language} />
@@ -86,6 +77,48 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
       <p>{t('pairingHint')}</p><output className="display-code" aria-live="polite">{pairing || '······'}</output><p className="small">{t('pairingExpired')}</p>
     </Dialog>}
   </main>;
+}
+
+function AuctionResults({ t, view, language, onLeave, onDownload }: {
+  t: Translate; view: RoomView; language: Language; onLeave: () => void; onDownload: () => Promise<void>;
+}) {
+  const winner = view.players.find(({ id }) => id === view.outcome?.piece);
+  const eliminated = view.players.find(({ id }) => id === view.outcome?.eliminated);
+
+  return <div className="room-grid results-grid">
+    <section className="room-main results-summary" aria-labelledby="results-title">
+      <h1 id="results-title">{t('complete')}</h1>
+      <dl className="outcomes">
+        <div><dt>{t('auctionWinner')}</dt><dd>{winner?.name ?? t('tie')}</dd></div>
+        <div><dt>{t(eliminated ? 'eliminated' : 'noElimination')}</dt><dd>{eliminated?.name ?? t('tie')}</dd></div>
+      </dl>
+      <div className="host-options">
+        {view.host && <button className="secondary" onClick={() => void onDownload()}>{t('replay')}</button>}
+        <button className="primary" onClick={onLeave}>{t('home')}</button>
+      </div>
+    </section>
+    <Scoreboard view={view} t={t} language={language} />
+    <RoundHistory view={view} t={t} language={language} />
+  </div>;
+}
+
+function RoundHistory({ view, t, language }: { view: RoomView; t: Translate; language: Language }) {
+  const number = new Intl.NumberFormat(language);
+  const change = new Intl.NumberFormat(language, { signDisplay: 'exceptZero' });
+  return <section className="round-history" aria-labelledby="round-history-title">
+    <h2 id="round-history-title">{t('roundHistory')}</h2>
+    <table>
+      <thead><tr><th scope="col">{t('roundNumber')}</th><th scope="col">{t('result')}</th><th scope="col">{t('token')}</th></tr></thead>
+      <tbody>{view.history.map((result) => {
+        const winner = view.players.find(({ id }) => id === result.winner);
+        return <tr key={result.round}>
+          <th scope="row">{number.format(result.round)}</th>
+          <td>{winner ? <strong>{winner.name}</strong> : t(result.tied ? 'tie' : 'noWinner')}</td>
+          <td className={winner ? 'token-awarded' : undefined}>{change.format(winner ? 1 : 0)}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </section>;
 }
 
 function AuctionSettings({ view, t, connected, send }: {
@@ -149,17 +182,27 @@ function Scoreboard({ view, t, language }: { view: RoomView; t: Translate; langu
   const final = view.status === 'finished';
   const showBank = final || view.role === 'spectator';
   const entries = final ? view.players : [...view.players].sort((a, b) => b.tokens - a.tokens);
-  return <section className="scoreboard" aria-labelledby="scoreboard-title">
+  const number = new Intl.NumberFormat(language);
+  let position = 0;
+  return <section className={`scoreboard${final ? ' final-standings' : ''}`} aria-labelledby="scoreboard-title">
     <h2 id="scoreboard-title">{t(view.status === 'lobby' ? 'playersLabel' : 'standings')}</h2>
     <table>
-      <thead><tr><th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{showBank && <th scope="col">{t('timeLeft')}</th>}</tr></thead>
-      <tbody>{entries.map((player, index) => <tr key={player.id}>
-        <th scope="row"><span className="seat-mark" aria-hidden="true" style={{ '--seat': index % 4 } as CSSProperties} />
-          <span className="player-name">{player.name}{player.id === view.mine?.id && <small>{t('you')}</small>}{player.kind !== 'human' && <small>{t(player.kind)}</small>}</span>
-        </th><td>{new Intl.NumberFormat(language).format(player.tokens)}</td>{showBank && <td>{player.bank !== undefined && timeDisplay(player.bank, language, true)}</td>}
-      </tr>)}</tbody>
+      <thead><tr>{final && <th scope="col" className="position">{t('position')}</th>}<th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{showBank && <th scope="col">{t('timeLeft')}</th>}</tr></thead>
+      <tbody>{entries.map((player, index) => {
+        const previous = entries[index - 1];
+        if (final && (player.tokens !== previous?.tokens || player.bank !== previous?.bank)) position = index + 1;
+        return <tr key={player.id}>
+          {final && <td className="position">{number.format(position)}</td>}
+          <th scope="row">
+            {!final && <span className="seat-mark" aria-hidden="true" style={{ '--seat': index % 4 } as CSSProperties} />}
+            <span className="player-name">{player.name}{player.id === view.mine?.id && <small>{t('you')}</small>}{player.kind !== 'human' && <small>{t(player.kind)}</small>}</span>
+          </th>
+          <td>{number.format(player.tokens)}</td>
+          {showBank && <td>{player.bank !== undefined && timeDisplay(player.bank, language, true)}</td>}
+        </tr>;
+      })}</tbody>
     </table>
-    {view.status === 'lobby' && <p className="small">{new Intl.NumberFormat(language).format(view.players.length)} / {MAX_PLAYERS}</p>}
+    {view.status === 'lobby' && <p className="small">{number.format(view.players.length)} / {MAX_PLAYERS}</p>}
   </section>;
 }
 

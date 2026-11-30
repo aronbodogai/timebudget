@@ -155,9 +155,9 @@ label input::placeholder { color: var(--muted); }
 .connection.connected { color: var(--mint); }
 .connection-actions { display: flex; gap: 12px; margin-bottom: 10px; }
 .room-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.room-main, .scoreboard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 36px); min-width: 0; }
+.room-main, .scoreboard, .round-history { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 36px); min-width: 0; }
 .room-main h1 { font-size: clamp(2rem, 4vw, 3.8rem); overflow-wrap: anywhere; }
-.lobby-content, .final-content { display: grid; gap: 15px; justify-items: start; }
+.lobby-content { display: grid; gap: 15px; justify-items: start; }
 .display-code { color: var(--amber); letter-spacing: .14em; font-family: var(--mono); font-size: clamp(2rem, 5vw, 4rem); font-weight: 760; overflow-wrap: anywhere; }
 .host-controls { display: grid; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px; width: min(100%, 420px); }
 .host-options { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -168,13 +168,14 @@ label input::placeholder { color: var(--muted); }
 .toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--indigo); }
 .small { color: var(--muted); font-size: .875rem; line-height: 1.5; }
-.scoreboard h2 { margin-bottom: 8px; font-size: 1.35rem; letter-spacing: -.025em; }
-.scoreboard table { border-collapse: collapse; width: 100%; text-align: left; }
-.scoreboard th, .scoreboard td { padding: 10px 4px; overflow-wrap: anywhere; border-bottom: 1px solid var(--border); }
+.scoreboard h2, .round-history h2 { margin-bottom: 8px; font-size: 1.35rem; letter-spacing: -.025em; }
+.scoreboard table, .round-history table { border-collapse: collapse; width: 100%; text-align: left; }
+:is(.scoreboard, .round-history) :is(th, td) { padding: 10px 4px; overflow-wrap: anywhere; border-bottom: 1px solid var(--border); }
 .scoreboard td { font-family: var(--mono); white-space: nowrap; }
-.scoreboard thead { font-size: .875rem; color: var(--muted); }
+.scoreboard thead, .round-history thead { font-size: .875rem; color: var(--muted); }
 .scoreboard th:not(:first-child), .scoreboard td { text-align: right; }
-.scoreboard tbody th { display: flex; gap: 7px; align-items: center; font-weight: 690; }
+.scoreboard tbody th { font-weight: 690; }
+.scoreboard:not(.final-standings) tbody th { display: flex; gap: 7px; align-items: center; }
 .scoreboard .small { margin-top: 12px; }
 .seat-mark { background: var(--amber); width: 8px; height: 8px; border-radius: 50%; flex: none; opacity: calc(1 - var(--seat) * .17); }
 .player-name small { color: var(--muted); font-weight: 550; display: inline-block; margin-left: 5px; }
@@ -192,12 +193,27 @@ label input::placeholder { color: var(--muted); }
 .round-summary strong { font-size: clamp(1.2rem, 3vw, 2rem); color: var(--amber); overflow-wrap: anywhere; }
 .watch-view { display: grid; place-items: center; padding: 24px 0; color: var(--muted); }
 .watch-view span { color: var(--amber); font-size: clamp(3rem, 7vw, 7rem); }
-.outcomes { width: 100%; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.outcomes div { background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; gap: 6px; padding: 12px; overflow-wrap: anywhere; }
-.outcomes span { font-size: .875rem; color: var(--muted); }
-.outcomes strong { font-size: clamp(1.1rem, 2vw, 1.5rem); }
-.outcomes div:first-child strong { color: var(--amber); }
-.tv-room .scoreboard table { font-size: clamp(1.2rem, 1.9vw, 2.1rem); }
+.results-grid { grid-template-areas: 'summary summary' 'rounds standings'; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.results-summary { grid-area: summary; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; background: linear-gradient(110deg, color-mix(in srgb, var(--amber) 7%, var(--surface)), var(--surface) 67%); }
+.results-summary .host-options { grid-row: 1; grid-column: 2; }
+.outcomes { grid-column: 1 / -1; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.outcomes div { display: grid; align-content: start; gap: 6px; padding: clamp(12px, 2vw, 18px); background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-md); overflow-wrap: anywhere; }
+.outcomes dt { font-size: .875rem; font-weight: 700; color: var(--muted); }
+.outcomes dd { font-size: clamp(1.15rem, 2.5vw, 2rem); font-weight: 780; line-height: 1.15; letter-spacing: -.03em; }
+.outcomes div:first-child { border-inline-start: 3px solid var(--amber); }
+.outcomes div:first-child :is(dt, dd) { color: var(--amber); }
+.final-standings { grid-area: standings; }
+.final-standings th[scope='row'], .final-standings th:nth-child(2) { text-align: left; }
+.final-standings .position { width: 1%; padding-inline-end: 12px; text-align: left; color: var(--muted); white-space: nowrap; }
+.round-history { grid-area: rounds; }
+.round-history th:first-child { width: 1%; padding-inline-end: 12px; white-space: nowrap; }
+.round-history tbody th, .round-history td:last-child { font-family: var(--mono); }
+.round-history td { color: var(--muted); }
+.round-history strong { color: var(--text); }
+.round-history :is(th, td):last-child { text-align: right; }
+.round-history .token-awarded { color: var(--amber); font-weight: 720; }
+:is(.round-history, .final-standings) tbody tr:last-child > * { border-bottom: 0; }
+.tv-room :is(.scoreboard, .round-history) table { font-size: clamp(1.2rem, 1.9vw, 2.1rem); }
 .tv-room .connection { font-size: 1.1rem; }
 
 dialog { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--r-lg); width: min(100% - 24px, 540px); max-height: 90svh; padding: 0; }
@@ -221,6 +237,9 @@ dialog::backdrop { background: #090911ce; }
   .landing { gap: 25px; }
   .hero-instrument { --dial-size: 248px; }
   .room-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .results-grid { grid-template-areas: 'summary' 'standings' 'rounds'; grid-template-columns: minmax(0, 1fr); }
+  .results-summary { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .results-summary .host-options { grid-row: auto; grid-column: auto; }
 }
 
 @media (max-width: 640px) {

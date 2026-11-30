@@ -79,6 +79,9 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | bidding | Bidding | Licitálás |
 | result | Round result | A forduló eredménye |
 | standings | Standings | Állás |
+| position | Rank | Hely |
+| roundHistory | Round by round | Fordulóról fordulóra |
+| roundNumber | Round | Forduló |
 | bidNow | Hold to bid | Tartsd nyomva a licithez |
 | hold | Keep holding | Tartsd nyomva |
 | release | Release to stop | Engedd fel a gombot |
@@ -98,8 +101,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | token | Victory tokens | Győzelmi zseton |
 | tablePlayer | Player | Játékos |
 | complete | Auction complete | Az aukció véget ért |
-| piece | Earns 1 Piece | 1 játékelemet nyer |
-| pieceUnawarded | No Piece awarded | Senki sem nyer játékelemet |
+| auctionWinner | Winner | Győztes |
 | eliminated | Eliminated | Kiesett |
 | noElimination | No elimination | Nincs kieső |
 | timeLeft | Time left | Hátralévő idő |
