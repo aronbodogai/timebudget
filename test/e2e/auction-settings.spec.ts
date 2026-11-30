@@ -55,6 +55,7 @@ test('the host sets the format and a touch hold shows the funded, held, and empt
     await expect(phone.locator('.entry-count')).toBeVisible();
     await host.mouse.up();
     await expect(phone.getByRole('heading', { name: 'Auction complete' })).toBeVisible();
-    await expect(phone.getByText('Round 2 of 2')).toBeVisible();
+    const roundHistory = phone.getByRole('region', { name: 'Round by round' });
+    await expect(roundHistory.getByRole('rowheader')).toHaveText(['1', '2']);
   } finally { await mobile.close(); }
 });

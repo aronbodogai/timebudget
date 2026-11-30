@@ -199,10 +199,17 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     }
     await expect(tv.getByRole('heading', { name: 'Az aukció véget ért' })).toBeVisible({ timeout: 45_000 });
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
-    await expect(host.getByText('Earns 1 Piece')).toBeVisible();
+    await expect(host.locator('.outcomes').getByText('Winner', { exact: true })).toBeVisible();
     await expect(host.getByText('No elimination')).toBeVisible();
     if (process.env.UI_REVIEW) await host.screenshot({ path: '.wrangler/ui-review/final-tie.png' });
     await expect(host.locator('.outcomes').getByText('Mina', { exact: true })).toBeVisible();
+    const history = host.getByRole('region', { name: 'Round by round' });
+    await expect(history.getByRole('row')).toHaveCount(20);
+    await expect(history.getByRole('row').nth(1)).toHaveText(/1\s*Mina\s*\+1/);
+    await expect(history.getByRole('row').last()).toHaveText(/19\s*No bid this round\.\s*0/);
+    await expect(host.locator('.final-standings tbody .position')).toHaveText(['1', '2', '2']);
+    await expect(first.getByRole('region', { name: 'Round by round' }).getByRole('row')).toHaveCount(20);
+    await expect(tv.getByRole('region', { name: 'Fordulóról fordulóra' }).getByRole('row')).toHaveCount(20);
     const downloaded = host.waitForEvent('download');
     await host.getByRole('button', { name: 'Download replay' }).click();
     expect((await downloaded).suggestedFilename()).toMatch(/^timebudget-[A-Z2-9]{5}\.json$/);
