@@ -15,8 +15,6 @@ Create a room, share its link or QR code, and start with at least two seats. Add
 
 Choose **Spectate** when joining or open `/watch?room=CODE` to observe a room with its code. Observers see each player's remaining time after each round.
 
-Regenerate the English and Hungarian rules videos after editing their captions with `node scripts/generate-rules-videos.mjs`. The script uses Playwright Chromium and FFmpeg with `libx264`. Pass the FFmpeg executable path as the first argument if it is outside `PATH`.
-
 ## Quality gate
 
 ```sh

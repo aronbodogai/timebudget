@@ -22,7 +22,7 @@ Define the tokens on `:root`. Start with the device’s color preference and per
 ## Screens
 
 - The home screen presents the premise, auction limits, and create or join form. The desktop layout places a stopwatch illustration beside the form. On phones it places the form first.
-- The landing Time Bank and How to play dialog share a stopwatch walkthrough with ten unnumbered progress marks. Highlight the current section and start its narration when selected. Animate the dial sweep and caption changes during playback, respecting reduced motion. Place the video and written rules in expandable panels below the walkthrough.
+- The landing Time Bank and How to play dialog share a stopwatch walkthrough with ten unnumbered progress marks. Highlight the current section and start its narration when selected. Animate the dial sweep and caption changes during playback, respecting reduced motion. Place the written rules in an expandable panel below the walkthrough.
 - The lobby centers the room code and shows the round count and starting bank. The host can edit both settings, reveal an invite link and QR code, pair a TV, add bots, and start. A roster follows on a phone and sits beside the lobby on larger screens.
 - Each browser chooses its interface language in the site header. Use the saved browser preference or the device language across the lobby, game, and TV screens.
 - The `/tv` entry screen shows a QR code for the host to scan and a form for entering the room code and the host's six-digit pairing code. The phone confirms the room code before approving.

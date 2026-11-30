@@ -29,27 +29,15 @@ const scenes: Record<(typeof captions)[number], { mark: string; label: TextKey; 
   'ex.s6': { mark: '09:58', label: 'bidding', angle: 45 },
   'ex.s7': { mark: '■', label: 'release', angle: 100 },
   'ex.s8': { mark: '◆', label: 'token', angle: 135 },
-  'ex.s9': { mark: '↓', label: 'eliminated', angle: 165 },
+  'ex.s9': { mark: '↑↓', label: 'standings', angle: 165 },
   'ex.s10': { mark: '=', label: 'tie', angle: 0 },
 };
 const audioFiles = import.meta.glob<string>('./narration/*/*.mp3', { eager: true, import: 'default', query: '?url&no-inline' });
-const rulesVideos = import.meta.glob<string>('./rules-video/*.mp4', { eager: true, import: 'default', query: '?url&no-inline' });
 
 export function RulesDialog({ t, language, gate, close, summary }: { t: Translate; language: Language; gate: boolean; close: () => void; summary?: string | undefined }) {
-  const video = rulesVideos[`./rules-video/${language}.mp4`];
-  const videoPlayer = useRef<HTMLVideoElement>(null);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const stopVideo = () => videoPlayer.current?.pause();
   return <Dialog title={t('help')} closeLabel={t('close')} close={gate ? undefined : close}>
     {summary && <p className="small">{summary}</p>}
-    <RulesWalkthrough key={language} t={t} language={language} suspended={videoPlaying} onStart={stopVideo} />
-    {video && <details className="rules-option rules-video" onToggle={(event) => {
-      if (!event.currentTarget.open) stopVideo();
-    }}>
-      <summary>{t('rulesFilm')}</summary>
-      <video ref={videoPlayer} src={video} aria-label={t('rulesFilm')} controls playsInline preload="none"
-        onPlay={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)} />
-    </details>}
+    <RulesWalkthrough key={language} t={t} language={language} />
     <details className="rules-option">
       <summary>{t('rulesText')}</summary>
       <ol className="written-rules">{captions.map((caption) => <li key={caption}>{t(caption)}</li>)}</ol>
@@ -69,8 +57,8 @@ function readVolume() {
   return 100;
 }
 
-export function RulesWalkthrough({ t, language, instrument = false, suspended = false, onStart }: {
-  t: Translate; language: Language; instrument?: boolean; suspended?: boolean; onStart?: () => void;
+export function RulesWalkthrough({ t, language, instrument = false, suspended = false }: {
+  t: Translate; language: Language; instrument?: boolean; suspended?: boolean;
 }) {
   const [scene, setScene] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -162,14 +150,12 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
 
   function toggle() {
     if (playing) { pause(); return; }
-    onStart?.();
     const delay = remaining.current;
     remaining.current = undefined;
     start(ended ? 0 : scene, { delay });
   }
 
   function goToSection(index: number) {
-    onStart?.();
     remaining.current = undefined;
     start(index, { restart: true });
   }
@@ -180,7 +166,7 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
     try { localStorage.setItem(volumeKey, String(value)); } catch { /* The current control still works. */ }
   }
 
-  const playLabel = t(playing ? 'pause' : ended ? 'restart' : 'video');
+  const playLabel = t(playing ? 'pause' : ended ? 'restart' : 'playRules');
   const soundLabel = t(silenced ? 'unmuteRules' : 'muteRules');
   const volumeLabel = t('rulesVolume');
   const caption = captions[scene] ?? captions[0];
