@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-30
+
+- Share the animated Time Bank walkthrough between the landing page and rules dialog. Number the chapter buttons and make the written rules and video expandable. Step nine covers elimination across captions, narration, and videos.
+
 ## 2026-11-29
 
 - Let the host choose 1–24 rounds and a starting bank between one second and 60 minutes in the lobby. Keep 19 rounds and ten minutes as defaults. Show the room's settings to everyone and include setup changes in replays.

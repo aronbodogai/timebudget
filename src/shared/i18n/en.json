@@ -102,6 +102,7 @@
   "home": "Back to home",
   "video": "Play rules walkthrough",
   "rulesFilm": "Rules video",
+  "rulesText": "Read all rules",
   "pause": "Pause rules walkthrough",
   "restart": "Restart rules walkthrough",
   "muteRules": "Mute rules narration",
@@ -149,7 +150,7 @@
     "s6": "Keep holding to begin spending time from your bank.",
     "s7": "Release whenever you want to stop your bid.",
     "s8": "The longest bid wins a victory token. Bids stay private.",
-    "s9": "The most tokens earns a Piece. The fewest tokens means elimination.",
+    "s9": "The fewest tokens means elimination.",
     "s10": "Remaining time breaks ties. If that is equal too, the result is a tie."
   }
 }

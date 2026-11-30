@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Language } from '../shared/game';
-import { captions, type Translate } from '../shared/i18n';
+import { captions, type TextKey, type Translate } from '../shared/i18n';
 
 export function Dialog({ title, closeLabel, close, children }: { title: string; closeLabel: string; close?: (() => void) | undefined; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -20,7 +20,18 @@ export function Dialog({ title, closeLabel, close, children }: { title: string; 
   </dialog>;
 }
 
-const artwork = ['⌚', '10:00', '19', '●', '05', '09:58', '■', '◆', '♜', '≋'];
+const scenes: Record<(typeof captions)[number], { mark: string; label: TextKey; angle: number }> = {
+  'ex.s1': { mark: '◷', label: 'app', angle: -42 },
+  'ex.s2': { mark: '10:00', label: 'bankLabel', angle: 0 },
+  'ex.s3': { mark: '19', label: 'roundsLabel', angle: 55 },
+  'ex.s4': { mark: '●', label: 'bidNow', angle: -75 },
+  'ex.s5': { mark: '0:05', label: 'entry', angle: -35 },
+  'ex.s6': { mark: '09:58', label: 'bidding', angle: 45 },
+  'ex.s7': { mark: '■', label: 'release', angle: 100 },
+  'ex.s8': { mark: '◆', label: 'token', angle: 135 },
+  'ex.s9': { mark: '↓', label: 'eliminated', angle: 165 },
+  'ex.s10': { mark: '=', label: 'tie', angle: 0 },
+};
 const audioFiles = import.meta.glob<string>('./narration/*/*.mp3', { eager: true, import: 'default', query: '?url&no-inline' });
 const rulesVideos = import.meta.glob<string>('./rules-video/*.mp4', { eager: true, import: 'default', query: '?url&no-inline' });
 
@@ -31,15 +42,18 @@ export function RulesDialog({ t, language, gate, close, summary }: { t: Translat
   const stopVideo = () => videoPlayer.current?.pause();
   return <Dialog title={t('help')} closeLabel={t('close')} close={gate ? undefined : close}>
     {summary && <p className="small">{summary}</p>}
-    {video && <details className="rules-video" onToggle={(event) => {
+    <RulesWalkthrough key={language} t={t} language={language} suspended={videoPlaying} onStart={stopVideo} />
+    {video && <details className="rules-option rules-video" onToggle={(event) => {
       if (!event.currentTarget.open) stopVideo();
     }}>
       <summary>{t('rulesFilm')}</summary>
       <video ref={videoPlayer} src={video} aria-label={t('rulesFilm')} controls playsInline preload="none"
         onPlay={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)} />
     </details>}
-    <RulesWalkthrough key={language} t={t} language={language} suspended={videoPlaying} onStart={stopVideo} />
-    <ol className="written-rules">{captions.map((caption) => <li key={caption}>{t(caption)}</li>)}</ol>
+    <details className="rules-option">
+      <summary>{t('rulesText')}</summary>
+      <ol className="written-rules">{captions.map((caption) => <li key={caption}>{t(caption)}</li>)}</ol>
+    </details>
     <p className="small">{t('source')}</p>
     {gate && <button className="primary full" onClick={close}>{t('rulesReady')}</button>}
   </Dialog>;
@@ -155,6 +169,7 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
   }
 
   function goToSection(index: number) {
+    onStart?.();
     remaining.current = undefined;
     start(index, { restart: true });
   }
@@ -168,46 +183,43 @@ export function RulesWalkthrough({ t, language, instrument = false, suspended = 
   const playLabel = t(playing ? 'pause' : ended ? 'restart' : 'video');
   const soundLabel = t(silenced ? 'unmuteRules' : 'muteRules');
   const volumeLabel = t('rulesVolume');
-  const caption = <p className="rules-caption">{t(captions[scene] ?? captions[0])}</p>;
-  const controls = <div className="playback-controls">
-    <button type="button" className="icon-button playback-button" onClick={toggle}>
-      <span aria-hidden="true">{playing ? 'Ⅱ' : ended ? '↻' : '▶'}</span>{playLabel}
-    </button>
-    {firstClip && <>
-      <button type="button" className="icon-button" aria-label={soundLabel} title={soundLabel}
-        onClick={() => { if (volume === 0) changeVolume(100); else setMuted(!muted); }}>
-        <span aria-hidden="true">{silenced ? '🔇' : '🔊'}</span>
-      </button>
-      <input type="range" min="0" max="100" step="1" value={silenced ? 0 : volume} aria-label={volumeLabel} title={volumeLabel}
-        onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)} />
-    </>}
-  </div>;
-  return <div className={instrument ? 'hero-instrument' : 'lesson'} lang={language}>
+  const caption = captions[scene] ?? captions[0];
+  const visual = scenes[caption];
+  return <div className={`walkthrough ${instrument ? 'hero-instrument' : 'lesson'}`} lang={language} data-playing={playing}>
     {firstClip && <audio ref={audio} src={firstClip} preload="auto" />}
-    {instrument ? <>
-      <div className="instrument-grid" aria-hidden="true" />
-      <div className="instrument-top"><span>{t('demo')}</span></div>
-      {controls}
-      <div className="instrument-center" aria-hidden="true">
-        <div className="dial-orbit dial-orbit-outer" /><div className="dial-orbit dial-orbit-inner" />
-        <div className="dial-marks" /><div className="dial-arc" /><div className="dial-axis" />
-        <div className="dial-core">{scene < 2 && <span>{t('bankLabel')}</span>}<b>{scene === 0 ? '10:00' : artwork[scene]}</b><i /></div>
-      </div>
-      <div className="instrument-foot">
-        <div className="scene-track" role="group" aria-label={t('rulesSections')} style={{ '--count': captions.length } as CSSProperties}>
-          {captions.map((key, index) => {
-            const label = t('rulesSection', { section: index + 1, caption: t(key) });
-            return <button key={key} type="button" aria-current={index === scene ? 'step' : undefined}
-              aria-label={label} title={label} onClick={() => goToSection(index)} />;
-          })}
+    <div className="instrument-top"><span>{t('demo')}</span><span aria-hidden="true">{scene + 1} / {captions.length}</span></div>
+    <div className="playback-controls">
+      <button type="button" className="primary playback-button" onClick={toggle}>
+        <span aria-hidden="true">{playing ? 'Ⅱ' : ended ? '↻' : '▶'}</span><span>{playLabel}</span>
+      </button>
+      {firstClip && <div className="playback-audio">
+        <button type="button" className="icon-button" aria-label={soundLabel} title={soundLabel}
+          onClick={() => { if (volume === 0) changeVolume(100); else setMuted(!muted); }}>
+          <span aria-hidden="true">{silenced ? '🔇' : '🔊'}</span>
+        </button>
+        <input type="range" min="0" max="100" step="1" value={silenced ? 0 : volume} aria-label={volumeLabel} title={volumeLabel}
+          onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)} />
+      </div>}
+    </div>
+    <div className="instrument-stage" aria-hidden="true">
+      <div className="instrument-center">
+        <div className="dial-marks" />
+        <div className="dial-arc" />
+        <div className="dial-sweep" key={caption} style={{ '--angle': `${visual.angle}deg` } as CSSProperties} />
+        <div className="dial-core">
+          <div className="dial-readout" key={caption}><b>{visual.mark}</b><span>{t(visual.label)}</span></div>
         </div>
-        <div aria-hidden="true"><span>{String(scene + 1).padStart(2, '0')}</span><span>{captions.length}</span></div>
       </div>
-      {caption}
-    </> : <>
-      <div className="lesson-art" aria-hidden="true">{artwork[scene]}</div>
-      {caption}
-      {controls}
-    </>}
+    </div>
+    <div className="rules-caption" aria-live="polite" aria-atomic="true"><p key={caption}>{t(caption)}</p></div>
+    <div className="instrument-foot">
+      <div className="scene-track" role="group" aria-label={t('rulesSections')} style={{ '--count': captions.length } as CSSProperties}>
+        {captions.map((key, index) => {
+          const label = t('rulesSection', { section: index + 1, caption: t(key) });
+          return <button key={key} type="button" aria-current={index === scene ? 'step' : undefined}
+            aria-label={label} title={label} onClick={() => goToSection(index)}>{index + 1}</button>;
+        })}
+      </div>
+    </div>
   </div>;
 }
