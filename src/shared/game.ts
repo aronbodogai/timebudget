@@ -72,12 +72,14 @@ export interface Game {
 
 export type Action =
   | { type: 'join'; id: string; name: string; kind: Player['kind']; at: number }
+  | { type: 'host_mode'; mode: 'player' | 'spectator'; name: string; at: number }
+  | { type: 'remove_bot'; id: string; at: number }
   | ({ type: 'setup'; at: number } & LobbySettings)
   | { type: 'start'; at: number }
   | { type: 'press' | 'release'; id: string; round: number; at: number }
   | { type: 'tick'; at: number };
 
-export type GameError = 'game_started' | 'room_full' | 'need_players' | 'agents_disabled' | 'bid_closed' | 'no_time' | 'stale_round';
+export type GameError = 'game_started' | 'room_full' | 'need_players' | 'agents_disabled' | 'bid_closed' | 'no_time' | 'stale_round' | 'bad_input';
 
 export function createGame(seed: number, host: string, language: Language, agentsAllowed: boolean, gameRules = rules): Game {
   return {
@@ -244,12 +246,22 @@ export function applyAction(previous: Game, action: Action, onRoundSettled?: OnR
     return { game };
   }
   const game = structuredClone(previous);
-  if (action.type === 'join' || action.type === 'setup' || action.type === 'start') {
+  if (action.type === 'join' || action.type === 'setup' || action.type === 'start' || action.type === 'host_mode' || action.type === 'remove_bot') {
     if (game.status !== 'lobby') return { game: previous, error: 'game_started' };
     if (action.type === 'join') {
       if (game.players.length >= MAX_PLAYERS) return { game: previous, error: 'room_full' };
       if (action.kind === 'agent' && !game.agentsAllowed && action.id !== game.host) return { game: previous, error: 'agents_disabled' };
       game.players.push({ id: action.id, name: action.name, kind: action.kind, bank: game.rules.bankMs, tokens: 0 });
+    } else if (action.type === 'host_mode') {
+      const current = game.players.find(({ id }) => id === game.host);
+      if (action.mode === 'spectator') game.players = game.players.filter(({ id }) => id !== game.host);
+      else if (!current) {
+        if (game.players.length >= MAX_PLAYERS) return { game: previous, error: 'room_full' };
+        game.players.push({ id: game.host, name: action.name, kind: 'human', bank: game.rules.bankMs, tokens: 0 });
+      }
+    } else if (action.type === 'remove_bot') {
+      if (!game.players.some(({ id, kind }) => id === action.id && kind === 'bot')) return { game: previous, error: 'bad_input' };
+      game.players = game.players.filter(({ id }) => id !== action.id);
     } else if (action.type === 'setup') {
       game.language = action.language ?? game.language;
       game.agentsAllowed = action.agentsAllowed ?? game.agentsAllowed;

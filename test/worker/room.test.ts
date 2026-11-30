@@ -28,30 +28,48 @@ async function connect(session: Session) {
 const view = (frames: ServerMessage[]) => frames.filter((frame) => frame.type === 'view').at(-1);
 
 describe('Durable Object transport', () => {
-  it('lets an observer host manage the room while keeping bidding and ordinary spectators separate', async () => {
+  it('lets only the host change roles and remove bots in the lobby without reusing seat IDs', async () => {
     const host = await seat(await SELF.fetch('http://localhost/api/rooms', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
-      body: JSON.stringify({ role: 'spectator', language: 'en', agentsAllowed: false }),
+      body: JSON.stringify({ name: 'Host', language: 'en', agentsAllowed: false }),
     }));
     const guest = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Guest', role: 'player' }));
     const watcher = await seat(await post(`/api/rooms/${host.code}/join`, { name: 'Watcher', role: 'spectator' }));
     const [control, player, publicView] = await Promise.all([connect(host), connect(guest), connect(watcher)]);
     try {
-      expect(view(control.frames)?.view).toMatchObject({ role: 'spectator', host: true, mine: null, players: [{ id: 's1', name: 'Guest' }] });
+      expect(view(control.frames)?.view).toMatchObject({ role: 'player', host: true, mine: { id: 's1' } });
       expect(view(publicView.frames)?.view).toMatchObject({ role: 'spectator', host: false, mine: null });
-      publicView.send({ type: 'add_bot', name: 'Unauthorized bot', seq: 1 });
+      publicView.send({ type: 'host_mode', mode: 'player', name: 'Fake host', seq: 1 });
       await expect.poll(() => publicView.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
-      control.send({ type: 'setup', rounds: 1, bankMs: 1000, seq: 1 });
+      control.send({ type: 'host_mode', mode: 'spectator', name: 'Ignored', seq: 1 });
+      await expect.poll(() => view(control.frames)?.view).toMatchObject({ role: 'spectator', host: true, mine: null, players: [{ id: 's2', name: 'Guest' }] });
+      control.send({ type: 'host_mode', mode: 'player', name: 'Ignored', seq: 2 });
+      await expect.poll(() => view(control.frames)?.view).toMatchObject({ role: 'player', host: true, mine: { id: 's1' } });
+      expect(view(control.frames)?.view.players).toContainEqual(expect.objectContaining({ id: 's1', name: 'Host' }));
+      control.send({ type: 'host_mode', mode: 'spectator', name: 'Ignored', seq: 3 });
+      control.send({ type: 'setup', rounds: 1, bankMs: 1000, seq: 4 });
       await expect.poll(() => view(player.frames)?.view.rules).toMatchObject({ rounds: 1, bankMs: 1000 });
-      control.send({ type: 'start', seq: 2 });
+      control.send({ type: 'start', seq: 5 });
       await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'need_players' });
-      control.send({ type: 'add_bot', name: 'Bot', seq: 3 });
-      await expect.poll(() => view(control.frames)?.view.players.map(({ name }) => name)).toEqual(['Guest', 'Bot']);
-      control.send({ type: 'start', seq: 4 });
+      control.send({ type: 'add_bot', name: 'Bot', seq: 6 });
+      await expect.poll(() => view(control.frames)?.view.players.map(({ id }) => id)).toEqual(['s2', 's3']);
+      player.send({ type: 'remove_bot', id: 's3', seq: 1 });
+      await expect.poll(() => player.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
+      control.send({ type: 'remove_bot', id: 's2', seq: 7 });
+      await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'bad_input' });
+      control.send({ type: 'remove_bot', id: 's3', seq: 8 });
+      await expect.poll(() => view(control.frames)?.view.players.map(({ id }) => id)).toEqual(['s2']);
+      control.send({ type: 'add_bot', name: 'Bot', seq: 9 });
+      await expect.poll(() => view(control.frames)?.view.players.map(({ id }) => id)).toEqual(['s2', 's4']);
+      control.send({ type: 'start', seq: 10 });
       await expect.poll(() => view(control.frames)?.view.round?.phase).toBe('ready');
-      control.send({ type: 'press', round: 1, seq: 5 });
+      control.send({ type: 'remove_bot', id: 's4', seq: 11 });
+      await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'game_started' });
+      control.send({ type: 'host_mode', mode: 'player', name: 'Ignored', seq: 12 });
+      await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'game_started' });
+      control.send({ type: 'press', round: 1, seq: 13 });
       await expect.poll(() => control.frames.at(-1)).toMatchObject({ type: 'error', code: 'forbidden' });
-      player.send({ type: 'press', round: 1, seq: 1 });
+      player.send({ type: 'press', round: 1, seq: 2 });
       await expect.poll(() => view(control.frames)?.view.round?.phase).toBe('entry');
     } finally { control.socket.close(); player.socket.close(); publicView.socket.close(); }
   });

@@ -7,10 +7,6 @@ export const token = z.string().regex(/^[a-f0-9]{32}$/);
 export const displayName = z.string().trim().min(1).max(24).regex(/^[^\p{Cc}\p{Cf}]+$/u);
 export const language = z.enum(languages);
 export const createInput = z.strictObject({ name: displayName, language, agentsAllowed: z.boolean() });
-export const browserCreateInput = z.union([
-  createInput.extend({ role: z.literal('player').optional() }),
-  createInput.omit({ name: true }).extend({ role: z.literal('spectator') }),
-]);
 export const joinInput = z.strictObject({
   name: displayName,
   role: z.enum(['player', 'spectator', 'tv']),
@@ -25,13 +21,16 @@ export const intentSchemas = {
     rounds: round.optional(), bankMs: startingBank.optional(),
   }),
   add_bot: z.strictObject({ type: z.literal('add_bot'), ...inputId, name: displayName }),
+  remove_bot: z.strictObject({ type: z.literal('remove_bot'), ...inputId, id: z.string().regex(/^s[1-9]\d*$/).max(16) }),
+  host_mode: z.strictObject({ type: z.literal('host_mode'), ...inputId, mode: z.enum(['player', 'spectator']), name: displayName }),
   start: z.strictObject({ type: z.literal('start'), ...inputId }),
   press: z.strictObject({ type: z.literal('press'), ...inputId, round }),
   release: z.strictObject({ type: z.literal('release'), ...inputId, round }),
   pair_tv: z.strictObject({ type: z.literal('pair_tv'), ...inputId }),
 };
 export const intent = z.discriminatedUnion('type', [
-  intentSchemas.setup, intentSchemas.add_bot, intentSchemas.start, intentSchemas.press, intentSchemas.release, intentSchemas.pair_tv,
+  intentSchemas.setup, intentSchemas.add_bot, intentSchemas.remove_bot, intentSchemas.host_mode,
+  intentSchemas.start, intentSchemas.press, intentSchemas.release, intentSchemas.pair_tv,
 ]);
 export const clientMessage = z.union([
   z.strictObject({ type: z.literal('auth'), token }),
@@ -39,7 +38,7 @@ export const clientMessage = z.union([
   intent,
 ]);
 export type Intent = z.infer<typeof intent>;
-export type ErrorCode = GameError | 'bad_input' | 'not_found' | 'forbidden' | 'rate_limit' | 'viewer_full' | 'pair_invalid'
+export type ErrorCode = GameError | 'not_found' | 'forbidden' | 'rate_limit' | 'viewer_full' | 'pair_invalid'
   | 'room_limit' | 'offline' | 'internal' | 'conflict' | 'export_unavailable' | 'unauthorized';
 
 export const errors = z.enum([

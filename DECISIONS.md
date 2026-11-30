@@ -10,6 +10,7 @@
 - Lead the completed auction with the overall winner and elimination. Show the final ranks and each round's winner, tie, or lack of bids using the published round history.
 - After the auction, show exact spending by player and round to authenticated browser players, spectators, and paired TVs. Reconstruct and cache this data from the room's saved actions. Keep the live round view private.
 - Let browser hosts choose to play or observe at creation. Give observer hosts a dedicated credential with host controls and observer visibility. Players and bots fill the auction seats.
+- Move the host observer choice into the lobby. Keep the same host credential when changing roles. Allow the host to remove bots from the lobby roster. Record both changes in the replay and keep seat IDs unique after removals.
 
 ## 2026-11-29
 
