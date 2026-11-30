@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { ServerMessage } from '../../src/shared/protocol';
+import type { RoundSpending, ServerMessage } from '../../src/shared/protocol';
 
 function track(page: Page) {
   const frames: ServerMessage[] = [];
@@ -208,27 +208,44 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     }
     await expect(tv.getByRole('heading', { name: 'Az aukció véget ért' })).toBeVisible({ timeout: 45_000 });
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toBeVisible();
-    await expect(host.locator('.outcomes').getByText('Winner', { exact: true })).toBeVisible();
-    await expect(host.getByText('No elimination')).toBeVisible();
+    const finished = firstStream.findLast((frame) => frame.type === 'view' && frame.view.status === 'finished');
+    if (finished?.type !== 'view') throw new Error('Missing the finished room view');
+    const finalView = finished.view;
+    const winner = finalView.players.find(({ id }) => id === finalView.outcome?.piece);
+    const eliminated = finalView.players.find(({ id }) => id === finalView.outcome?.eliminated);
+    const outcomes = host.locator('.outcomes');
+    await expect(outcomes.locator('dt')).toHaveText(['Winner', eliminated ? 'Eliminated' : 'No elimination']);
+    await expect(outcomes.locator('dd')).toHaveText([winner?.name ?? 'Tie', eliminated?.name ?? 'Tie']);
     if (process.env.UI_REVIEW) await host.screenshot({ path: '.wrangler/ui-review/final-tie.png' });
-    await expect(host.locator('.outcomes').getByText('Mina', { exact: true })).toBeVisible();
     const history = host.getByRole('region', { name: 'Round by round' });
     await expect(history.getByRole('row')).toHaveCount(20);
     await expect(history.getByRole('row').nth(1)).toHaveText(/1\s*Mina\s*\+1/);
-    await expect(history.getByRole('row').last()).toHaveText(/19\s*No bid this round\.\s*0/);
-    await expect(host.locator('.final-standings tbody .position')).toHaveText(['1', '2', '2']);
+    for (const { round, winner: roundWinner, tied } of finalView.history) {
+      const player = finalView.players.find(({ id }) => id === roundWinner);
+      const row = history.getByRole('row').nth(round);
+      await expect(row.getByRole('rowheader')).toHaveText(String(round));
+      await expect(row.getByRole('cell')).toHaveText(player ? [player.name, '+1'] : [tied ? 'Tie' : 'No bid this round.', '0']);
+    }
+    const ranks = finalView.players.map(({ tokens, bank }) => String(
+      finalView.players.findIndex((player) => player.tokens === tokens && player.bank === bank) + 1,
+    ));
+    await expect(host.locator('.final-standings tbody .position')).toHaveText(ranks);
     await expect(first.getByRole('region', { name: 'Round by round' }).getByRole('row')).toHaveCount(20);
     await expect(tv.getByRole('region', { name: 'Fordulóról fordulóra' }).getByRole('row')).toHaveCount(20);
     const spending = first.getByRole('region', { name: 'Time spent by round' });
     const mina = spending.getByRole('row').filter({ has: first.getByRole('rowheader', { name: /Mina/ }) });
-    const finished = firstStream.findLast((frame) => frame.type === 'view' && frame.view.status === 'finished');
-    const bank = finished?.type === 'view' ? finished.view.players.find((player) => player.name === 'Mina')?.bank : undefined;
-    if (bank === undefined) throw new Error('Missing final time bank for Mina');
-    const spent = new Intl.NumberFormat('en', { style: 'unit', unit: 'second', unitDisplay: 'narrow', maximumFractionDigits: 3 })
-      .format((5000 - bank) / 1000);
-    await expect(mina.getByRole('cell').first()).toHaveText(spent);
-    await expect(mina.getByRole('cell').last()).toHaveText(spent);
-    await expect(mina.getByRole('cell').nth(1)).toHaveText('0s');
+    const minaSeat = finalView.players.find((player) => player.name === 'Mina');
+    if (minaSeat?.bank === undefined) throw new Error('Missing final time bank for Mina');
+    const finishedSpending = await first.request.get(spendingPath, { headers: authorization });
+    expect(finishedSpending.ok()).toBe(true);
+    const { data: rounds } = await finishedSpending.json() as { data: RoundSpending[] };
+    const amounts = rounds.map(({ spent }) => spent[minaSeat.id] ?? 0);
+    expect(amounts).toHaveLength(19);
+    expect(amounts[0]).toBeGreaterThan(0);
+    expect(amounts).toContain(0);
+    expect(amounts.reduce((sum, amount) => sum + amount, 0)).toBe(5000 - minaSeat.bank);
+    const seconds = new Intl.NumberFormat('en', { style: 'unit', unit: 'second', unitDisplay: 'narrow', maximumFractionDigits: 3 });
+    await expect(mina.getByRole('cell')).toHaveText([...amounts, 5000 - minaSeat.bank].map((ms) => seconds.format(ms / 1000)));
     await expect(spending.getByRole('columnheader', { name: 'Round 19' })).toHaveCount(1);
     await expect(observer.getByRole('table', { name: 'Time spent by round' })).toBeVisible();
     await expect(tv.getByRole('table', { name: 'Elköltött idő fordulónként' })).toBeVisible();
