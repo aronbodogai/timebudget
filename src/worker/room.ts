@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { z } from 'zod';
 import { applyAction, createGame, GAME_LIMIT, LOBBY_LIMIT, nextDeadline, rules, type Action, type Game } from '../shared/game';
 import { project, type RoomView, type Viewer } from '../shared/projection';
-import { clientMessage, type createInput, type ErrorCode, type Intent, type joinInput, type ServerMessage } from '../shared/protocol';
+import { clientMessage, type createInput, type ErrorCode, type Intent, type joinInput, type RoundSpending, type ServerMessage } from '../shared/protocol';
 import type { Env } from './env';
 import { fingerprint, makeToken } from './identity';
 
@@ -25,6 +25,7 @@ interface RoomRecord {
   credentials: Credential[];
   expires: number;
   pairing: { code: string; expires: number } | null;
+  roundSpending?: RoundSpending[];
 }
 
 interface Attachment {
@@ -329,6 +330,33 @@ export class Room extends DurableObject<Env> {
       return action.type === 'join' ? { ...action, name: action.id } : action;
     });
     return { ok: true as const, data: { initial: record.initial, actions } };
+  }
+
+  async spending(secret: string): Promise<Reply<RoundSpending[]>> {
+    const hash = await fingerprint(secret);
+    const record = this.load();
+    if (!record || Date.now() >= record.expires) return reject('not_found');
+    if (!record.credentials.some((actor) => actor.hash === hash && actor.principal === null)) return reject('forbidden');
+    if (record.game.status !== 'finished') return reject('forbidden');
+    if (record.roundSpending) return { ok: true, data: record.roundSpending };
+
+    const { seed, host, language, agentsAllowed, rules: initialRules } = record.initial;
+    const spending: RoundSpending[] = [];
+    let replay = createGame(seed, host, language, agentsAllowed, initialRules);
+    for (const { data } of this.sql.exec<{ data: string }>('SELECT data FROM events ORDER BY id')) {
+      replay = applyAction(replay, JSON.parse(data) as Action, ({ number, bids }) => {
+        const spent = Object.fromEntries(bids.filter((bid) => bid.spent > 0).map((bid) => [bid.id, bid.spent]));
+        spending.push({ round: number, spent });
+      }).game;
+    }
+
+    if (replay.status !== 'finished' || spending.length !== record.game.history.length || spending.some(({ round }, index) => round !== record.game.history[index]?.round)
+      || record.game.players.some(({ id, bank }, index) => replay.players[index]?.id !== id || replay.players[index]?.bank !== bank)) {
+      return reject('internal');
+    }
+    record.roundSpending = spending;
+    this.persist(record);
+    return { ok: true, data: spending };
   }
 
   async diagnostics() {

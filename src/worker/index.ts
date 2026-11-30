@@ -31,7 +31,7 @@ export default {
         const input = createInput.safeParse(await readJson(request));
         return input.success ? respond(await createRoom(env, owner, input.data, null)) : respond({ ok: false, code: 'bad_input' });
       }
-      const [, rawCode, operation] = /^\/api\/rooms\/([^/]+)\/(join|socket|export|approve-tv)$/.exec(pathname) ?? [];
+      const [, rawCode, operation] = /^\/api\/rooms\/([^/]+)\/(join|socket|export|spending|approve-tv)$/.exec(pathname) ?? [];
       const code = roomCode.safeParse(rawCode);
       if (!code.success) return respond({ ok: false, code: 'not_found' });
       if (operation === 'approve-tv' && request.method === 'POST') return await approveTvPairing(request, env, owner, code.data);
@@ -43,9 +43,11 @@ export default {
         if (!await env.DIRECTORY.getByName(owner).consume('socket')) return respond({ ok: false, code: 'rate_limit' });
         return env.ROOMS.getByName(code.data).fetch(request);
       }
-      if (operation === 'export' && request.method === 'GET') {
+      if (request.method === 'GET' && (operation === 'export' || operation === 'spending')) {
         const secret = token.safeParse(request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1]);
-        return secret.success ? respond(await env.ROOMS.getByName(code.data).export(secret.data)) : respond({ ok: false, code: 'unauthorized' });
+        if (!secret.success) return respond({ ok: false, code: 'unauthorized' });
+        const room = env.ROOMS.getByName(code.data);
+        return respond(operation === 'export' ? await room.export(secret.data) : await room.spending(secret.data));
       }
       return respond({ ok: false, code: 'not_found' });
     } catch {

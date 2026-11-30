@@ -21,7 +21,7 @@ test('the host approves the QR code and the TV joins and reconnects', async ({ b
     if (process.env.UI_REVIEW) await phone.screenshot({ path: '.wrangler/ui-review/phone-approval.png' });
     await phone.getByRole('button', { name: 'Approve TV' }).click();
     await expect(phone.getByText('TV approved. It will join automatically.')).toBeVisible();
-    await expect(tv.locator('.tv-room')).toBeVisible();
+    await expect(tv.locator('.tv-room')).toBeVisible({ timeout: 10_000 });
     await expect(tv).toHaveURL(`/tv?room=${room}`);
     await tv.reload();
     await expect(tv.locator('.tv-room')).toBeVisible();

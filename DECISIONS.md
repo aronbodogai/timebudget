@@ -8,6 +8,7 @@
 - Explain in chapter nine that the player with the most victory tokens wins and the player with the fewest is eliminated. Cover tie-breaking in chapter ten.
 - Remove the standalone rules videos. Offer the interactive walkthrough and written rules in How to play.
 - Lead the completed auction with the overall winner and elimination. Show the final ranks and each round's winner, tie, or lack of bids using the published round history.
+- After the auction, show exact spending by player and round to authenticated browser players, spectators, and paired TVs. Reconstruct and cache this data from the room's saved actions. Keep the live round view private.
 
 ## 2026-11-29
 

@@ -154,7 +154,9 @@ export function finalOutcome(ranked: Player[]) {
   };
 }
 
-function settle(game: Game, round: Round, at: number) {
+type OnRoundSettled = (round: Readonly<Round>) => void;
+
+function settle(game: Game, round: Round, at: number, onRoundSettled?: OnRoundSettled) {
   let winner: Player | undefined;
   let longest = 0;
   let tied = false;
@@ -174,6 +176,7 @@ function settle(game: Game, round: Round, at: number) {
   game.history.push(round.result);
   if (round.number === game.rules.rounds || (game.endsAt !== null && at >= game.endsAt)) game.status = 'finished';
   game.revision++;
+  onRoundSettled?.(round);
 }
 
 function scheduleResult(game: Game, round: Round, entryEndsAt: number, at: number) {
@@ -197,7 +200,7 @@ export function nextDeadline(game: Game): number | null {
   return deadline;
 }
 
-function advance(game: Game, now: number) {
+function advance(game: Game, now: number, onRoundSettled?: OnRoundSettled) {
   let deadline = nextDeadline(game);
   while (deadline !== null && deadline <= now && game.round) {
     const round = game.round;
@@ -210,7 +213,7 @@ function advance(game: Game, now: number) {
         openRound(game, round.number + 1, deadline);
       }
     } else if (round.entryEndsAt === null) {
-      settle(game, round, deadline);
+      settle(game, round, deadline, onRoundSettled);
     } else {
       const entryEndsAt = round.entryEndsAt;
       if (round.phase === 'entry') {
@@ -222,22 +225,22 @@ function advance(game: Game, now: number) {
         if (bid?.state !== 'held') continue;
         if (expired || (bid.botReleaseAt ?? entryEndsAt + player.bank) <= deadline) finishBid(player, bid, entryEndsAt, deadline);
       }
-      if (expired || round.revealAt === deadline) settle(game, round, deadline);
+      if (expired || round.revealAt === deadline) settle(game, round, deadline, onRoundSettled);
       else if (!round.bids.some((bid) => bid.state === 'held')) {
         if (round.bids.some((bid) => bid.spent > 0)) scheduleResult(game, round, entryEndsAt, deadline);
-        else settle(game, round, deadline);
+        else settle(game, round, deadline, onRoundSettled);
       }
     }
     deadline = nextDeadline(game);
   }
 }
 
-export function applyAction(previous: Game, action: Action): { game: Game; error?: GameError } {
+export function applyAction(previous: Game, action: Action, onRoundSettled?: OnRoundSettled): { game: Game; error?: GameError } {
   if (action.type === 'tick') {
     const deadline = nextDeadline(previous);
     if (deadline === null || action.at < deadline) return { game: previous };
     const game = structuredClone(previous);
-    advance(game, action.at);
+    advance(game, action.at, onRoundSettled);
     return { game };
   }
   const game = structuredClone(previous);

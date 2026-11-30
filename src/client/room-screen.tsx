@@ -5,6 +5,7 @@ import type { RoomView } from '../shared/projection';
 import type { ErrorCode, Session } from '../shared/protocol';
 import { timeDisplay, useRoom, type Input } from './connection';
 import { Dialog, RulesDialog } from './rules';
+import { SpendingHeatmap } from './spending-heatmap';
 
 type Props = {
   session: Session; t: Translate; language: Language;
@@ -48,7 +49,7 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
     </div>
     {(status === 'replaced' || status === 'expired') && <div className="connection-actions"><button className="secondary" onClick={retry}>{t('retry')}</button><button className="text-button" onClick={onLeave}>{t('home')}</button></div>}
     {view?.status === 'finished'
-      ? <AuctionResults t={t} view={view} language={language} onLeave={onLeave} onDownload={download} />
+      ? <AuctionResults t={t} view={view} language={language} session={session} onLeave={onLeave} onDownload={download} />
       : view && <div className="room-grid">
       <section className="room-main">
         {view.status === 'lobby' ? <div className="lobby-content">
@@ -56,6 +57,7 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
           <div className="display-code" aria-label={t('code')}>{session.code}</div>
           <p className="lede">{t(view.host ? 'invite' : 'waiting')}</p>
           <p className="small">{format}</p>
+          {view.role === 'player' && <p className="small">{t('spendingNotice')}</p>}
           {view.role !== 'tv' && <button className="secondary" onClick={() => setDialog('invite')}>{t('invite')}</button>}
           {view.host && <div className="host-controls">
             <div className="host-options">
@@ -79,8 +81,8 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
   </main>;
 }
 
-function AuctionResults({ t, view, language, onLeave, onDownload }: {
-  t: Translate; view: RoomView; language: Language; onLeave: () => void; onDownload: () => Promise<void>;
+function AuctionResults({ t, view, language, session, onLeave, onDownload }: {
+  t: Translate; view: RoomView; language: Language; session: Session; onLeave: () => void; onDownload: () => Promise<void>;
 }) {
   const winner = view.players.find(({ id }) => id === view.outcome?.piece);
   const eliminated = view.players.find(({ id }) => id === view.outcome?.eliminated);
@@ -97,6 +99,7 @@ function AuctionResults({ t, view, language, onLeave, onDownload }: {
         <button className="primary" onClick={onLeave}>{t('home')}</button>
       </div>
     </section>
+    <SpendingHeatmap session={session} view={view} t={t} language={language} />
     <Scoreboard view={view} t={t} language={language} />
     <RoundHistory view={view} t={t} language={language} />
   </div>;
