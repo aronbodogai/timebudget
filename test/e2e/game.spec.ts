@@ -164,6 +164,15 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     const bid = first.getByRole('button', { name: 'Hold to bid' });
     await expect(bid).toBeEnabled();
     await expect(bid).toHaveText('Hold to bid');
+    const spendingPath = `/api/rooms/${code}/spending`;
+    const guestToken = await first.evaluate((room) => localStorage.getItem(`timebudget.seat.${room}`), code);
+    expect(guestToken).toBeTruthy();
+    const authorization = { Authorization: `Bearer ${guestToken}` };
+    const [anonymousSpending, activeSpending] = await Promise.all([
+      first.request.get(spendingPath), first.request.get(spendingPath, { headers: authorization }),
+    ]);
+    expect(anonymousSpending.status()).toBe(401);
+    expect(activeSpending.status()).toBe(403);
     await expect(first.locator('.scoreboard').getByRole('columnheader', { name: 'Time left' })).toHaveCount(0);
     if (process.env.UI_REVIEW) await first.screenshot({ path: 'test-results/timebudget-phone.png' });
     await hold(first);
@@ -210,16 +219,29 @@ test('plays all nineteen rounds on phone with guests, an observer, and a TV', as
     await expect(host.locator('.final-standings tbody .position')).toHaveText(['1', '2', '2']);
     await expect(first.getByRole('region', { name: 'Round by round' }).getByRole('row')).toHaveCount(20);
     await expect(tv.getByRole('region', { name: 'Fordulóról fordulóra' }).getByRole('row')).toHaveCount(20);
+    const spending = first.getByRole('region', { name: 'Time spent by round' });
+    const mina = spending.getByRole('row').filter({ has: first.getByRole('rowheader', { name: /Mina/ }) });
+    const finished = firstStream.findLast((frame) => frame.type === 'view' && frame.view.status === 'finished');
+    const bank = finished?.type === 'view' ? finished.view.players.find((player) => player.name === 'Mina')?.bank : undefined;
+    if (bank === undefined) throw new Error('Missing final time bank for Mina');
+    const spent = new Intl.NumberFormat('en', { style: 'unit', unit: 'second', unitDisplay: 'narrow', maximumFractionDigits: 3 })
+      .format((5000 - bank) / 1000);
+    await expect(mina.getByRole('cell').first()).toHaveText(spent);
+    await expect(mina.getByRole('cell').last()).toHaveText(spent);
+    await expect(mina.getByRole('cell').nth(1)).toHaveText('0s');
+    await expect(spending.getByRole('columnheader', { name: 'Round 19' })).toHaveCount(1);
+    await expect(observer.getByRole('table', { name: 'Time spent by round' })).toBeVisible();
+    await expect(tv.getByRole('table', { name: 'Elköltött idő fordulónként' })).toBeVisible();
+    expect(await first.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     const downloaded = host.waitForEvent('download');
     await host.getByRole('button', { name: 'Download replay' }).click();
     expect((await downloaded).suggestedFilename()).toMatch(/^timebudget-[A-Z2-9]{5}\.json$/);
     for (const frames of streams) {
       expect(frames.length).toBeGreaterThan(19);
       for (const frame of frames) {
-        expect(JSON.stringify(frame)).not.toMatch(/"(?:bids|seed|revealAt|botReleaseAt|hash|principal|credentials)":/);
+        expect(JSON.stringify(frame)).not.toMatch(/"(?:bids|spent|seed|revealAt|botReleaseAt|hash|principal|credentials)":/);
         if (frame.type !== 'view') continue;
         if (frame.view.status !== 'finished') {
-          expect(JSON.stringify(frame.view)).not.toMatch(/"spent":/);
           expect(frame.view.players.every(({ bank }) => bank !== undefined)).toBe(frame.view.role === 'spectator');
           expect(frame.view.version).toMatch(/^\d+:(?:idle|held|out|done)?:(?:true|false)?$/);
         }

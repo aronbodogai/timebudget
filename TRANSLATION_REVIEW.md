@@ -81,6 +81,14 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | standings | Standings | Állás |
 | position | Rank | Hely |
 | roundHistory | Round by round | Fordulóról fordulóra |
+| spendingTitle | Time spent by round | Elköltött idő fordulónként |
+| spendingRound | Round {round} | {round}. forduló |
+| spendingTotal | Total spent | Összesen |
+| spendingScale | Time spent color scale | Az elköltött idő színskálája |
+| spendingLoading | Loading time spent… | Elköltött idő betöltése… |
+| spendingError | Couldn’t load time spent by round. | Nem sikerült betölteni a fordulónként elköltött időt. |
+| spendingNotice | Everyone in the room can see each player’s time spent after the auction. | Az aukció után a szoba minden résztvevője láthatja, hogy ki mennyi időt költött fordulónként. |
+| tryAgain | Try again | Próbáld újra |
 | roundNumber | Round | Forduló |
 | bidNow | Hold to bid | Tartsd nyomva a licithez |
 | hold | Keep holding | Tartsd nyomva |
@@ -90,7 +98,7 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | stay | Hold until the countdown ends to enter. | A beszálláshoz tartsd nyomva a visszaszámlálás végéig. |
 | freeExit | Release before the countdown ends to pass for free. | Ha előbb elengeded, időveszteség nélkül kimaradsz. |
 | noTime | Your time bank is empty. | Elfogyott az időkereted. |
-| bidDetails | Each bid is private. Time stops when you release. | A licitek titkosak. Ha elengeded a gombot, megáll az idő. |
+| bidDetails | Bids are private until the auction ends. Time stops when you release. | A licitek az aukció végéig titkosak. Ha elengeded a gombot, megáll az idő. |
 | skipped | You passed this round. | Kihagytad ezt a fordulót. |
 | bidPlaced | You bid in this round. | Licitáltál ebben a fordulóban. |
 | nextRound | Next round in {time} | Következő forduló {time} múlva |
@@ -152,6 +160,6 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | ex.s5 | Release during the first five seconds to pass for free. | Ha az első öt másodpercben elengeded, időveszteség nélkül kimaradsz. |
 | ex.s6 | Keep holding to begin spending time from your bank. | Ha tovább nyomod, az időkereted fogyni kezd. |
 | ex.s7 | Release whenever you want to stop your bid. | Bármikor elengedheted a gombot a licit lezárásához. |
-| ex.s8 | The longest bid wins a victory token. Bids stay private. | A leghosszabb licit egy győzelmi zsetont ér. A licitek titkosak. |
+| ex.s8 | The longest bid wins a victory token. Bids are private until the auction ends. | A leghosszabb licit egy győzelmi zsetont ér. A licitek az aukció végéig titkosak. |
 | ex.s9 | The player with the most victory tokens wins the game. The player with the fewest is eliminated. | A legtöbb győzelmi zsetont szerző játékos nyer. A legkevesebb zsetont szerző játékos kiesik. |
 | ex.s10 | Remaining time breaks ties. If that is equal too, the result is a tie. | Holtversenyben a hátralévő idő dönt. Ha az is egyenlő, döntetlen az eredmény. |

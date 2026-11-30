@@ -29,6 +29,21 @@ describe('concealed auction', () => {
     expect(nextDeadline(lobby())).toBeNull();
   });
 
+  it('captures every round’s spending when one delayed tick settles several rounds', () => {
+    const configured = [join(1, 'bot'), join(2, 'bot'), { type: 'start', at: 0 } as const]
+      .reduce(reduce, createGame(1, 's1', 'en', false, { ...setup(4), readyTogether: true }));
+    const spending = new Map<number, Map<string, number>>();
+    const { game } = applyAction(configured, { type: 'tick', at: GAME_LIMIT }, ({ number, bids }) => {
+      spending.set(number, new Map(bids.map(({ id, spent }) => [id, spent])));
+    });
+    expect(game.status).toBe('finished');
+    expect([...spending.keys()]).toEqual([1, 2, 3, 4]);
+    for (const player of game.players) {
+      const spent = [...spending.values()].reduce((total, bids) => total + (bids.get(player.id) ?? 0), 0);
+      expect(spent).toBe(configured.rules.bankMs - player.bank);
+    }
+  });
+
   it('rejects room bounds, early starting and closed agent seats', () => {
     expect(applyAction(lobby(1), { type: 'start', at: 0 }).error).toBe('need_players');
     expect(applyAction(lobby(16), join(17)).error).toBe('room_full');
