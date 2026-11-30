@@ -1,4 +1,4 @@
-import { browserCreateInput, joinInput, roomCode, token } from '../shared/protocol';
+import { createInput, joinInput, roomCode, token } from '../shared/protocol';
 import { createRoom, joinRoom, json, readJson, respond } from './api';
 import type { Env } from './env';
 import { fingerprint } from './identity';
@@ -28,7 +28,7 @@ export default {
       const tvRequest = token.safeParse(/^\/api\/tv-pairings\/([^/]+)$/.exec(pathname)?.[1]);
       if (request.method === 'POST' && tvRequest.success) return await redeemTvPairing(request, env, owner, tvRequest.data);
       if (pathname === '/api/rooms' && request.method === 'POST') {
-        const input = browserCreateInput.safeParse(await readJson(request));
+        const input = createInput.safeParse(await readJson(request));
         return input.success ? respond(await createRoom(env, owner, input.data, null)) : respond({ ok: false, code: 'bad_input' });
       }
       const [, rawCode, operation] = /^\/api\/rooms\/([^/]+)\/(join|socket|export|spending|approve-tv)$/.exec(pathname) ?? [];

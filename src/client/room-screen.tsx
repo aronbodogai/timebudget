@@ -29,6 +29,13 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
     setShowRules(false);
   };
 
+  function addBot() {
+    const names = new Set(view?.players.map(({ name }) => name));
+    let number = 1;
+    while (names.has(t('botName', { number }))) number++;
+    send({ type: 'add_bot', name: t('botName', { number }) });
+  }
+
   async function download() {
     try {
       const response = await fetch(`/api/rooms/${session.code}/export`, { headers: { Authorization: `Bearer ${session.token}` } });
@@ -62,16 +69,19 @@ export function RoomScreen({ session, t, language, onLeave, onError }: Props) {
           {view.role !== 'tv' && <button className="secondary" onClick={() => setDialog('invite')}>{t('invite')}</button>}
           {view.host && <div className="host-controls">
             <div className="host-options">
-              <button className="secondary" disabled={!connected || view.players.length >= MAX_PLAYERS} onClick={() => send({ type: 'add_bot', name: t('botName', { number: view.players.filter(({ kind }) => kind === 'bot').length + 1 }) })}>{t('addBot')}</button>
+              <button className="secondary" disabled={!connected || view.players.length >= MAX_PLAYERS} onClick={addBot}>{t('addBot')}</button>
               <button className="secondary" disabled={!connected} onClick={() => { if (send({ type: 'pair_tv' })) setDialog('pairing'); }}>{t('pairing')}</button>
             </div>
+            <label className="toggle"><input type="checkbox" checked={!!observingHost} disabled={!connected || (observingHost && view.players.length >= MAX_PLAYERS)}
+              onChange={(event) => send({ type: 'host_mode', mode: event.currentTarget.checked ? 'spectator' : 'player', name: t('defaultHostName') })} />{t('hostObserver')}</label>
             <label className="toggle"><input type="checkbox" checked={view.agentsAllowed} disabled={!connected} onChange={(event) => send({ type: 'setup', agentsAllowed: event.target.checked })} />{t('agents')}</label>
             <AuctionSettings view={view} t={t} connected={connected} send={send} />
             {view.players.length < 2 && <p className="small">{t('needSeats')}</p>}
           </div>}
         </div> : <Auction t={t} language={language} view={view} offset={offset} send={send} connected={connected} />}
       </section>
-      <Scoreboard view={view} t={t} language={language} />
+      <Scoreboard view={view} t={t} language={language} connected={connected}
+        onRemoveBot={view.host && view.status === 'lobby' ? (id) => { send({ type: 'remove_bot', id }); } : undefined} />
     </div>}
     <span className="sr-only" role="status">{notice}</span>
     {view && view.role === 'player' && showRules && <RulesDialog t={t} language={language} summary={format ?? undefined} gate close={closeRules} />}
@@ -182,16 +192,20 @@ function Invite({ code, t, close }: { code: string; t: Translate; close: () => v
   </Dialog>;
 }
 
-function Scoreboard({ view, t, language }: { view: RoomView; t: Translate; language: Language }) {
+function Scoreboard({ view, t, language, connected = true, onRemoveBot }: {
+  view: RoomView; t: Translate; language: Language; connected?: boolean; onRemoveBot?: ((id: string) => void) | undefined;
+}) {
   const final = view.status === 'finished';
   const showBank = final || view.role === 'spectator';
   const entries = final ? view.players : [...view.players].sort((a, b) => b.tokens - a.tokens);
+  const botActions = onRemoveBot && entries.some(({ kind }) => kind === 'bot');
   const number = new Intl.NumberFormat(language);
   let position = 0;
   return <section className={`scoreboard${final ? ' final-standings' : ''}`} aria-labelledby="scoreboard-title">
     <h2 id="scoreboard-title">{t(view.status === 'lobby' ? 'playersLabel' : 'standings')}</h2>
     <table>
-      <thead><tr>{final && <th scope="col" className="position">{t('position')}</th>}<th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{showBank && <th scope="col">{t('timeLeft')}</th>}</tr></thead>
+      <thead><tr>{final && <th scope="col" className="position">{t('position')}</th>}<th scope="col">{t('tablePlayer')}</th><th scope="col">{t('token')}</th>{showBank && <th scope="col">{t('timeLeft')}</th>}
+        {botActions && <th scope="col"><span className="sr-only">{t('botActions')}</span></th>}</tr></thead>
       <tbody>{entries.map((player, index) => {
         const previous = entries[index - 1];
         if (final && (player.tokens !== previous?.tokens || player.bank !== previous?.bank)) position = index + 1;
@@ -203,6 +217,8 @@ function Scoreboard({ view, t, language }: { view: RoomView; t: Translate; langu
           </th>
           <td>{number.format(player.tokens)}</td>
           {showBank && <td>{player.bank !== undefined && timeDisplay(player.bank, language, true)}</td>}
+          {botActions && <td className="bot-action">{player.kind === 'bot' && <button className="text-button" type="button" disabled={!connected}
+            aria-label={t('removeNamedBot', { name: player.name })} onClick={() => onRemoveBot(player.id)}>{t('removeBot')}</button>}</td>}
         </tr>;
       })}</tbody>
     </table>

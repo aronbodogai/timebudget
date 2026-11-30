@@ -18,10 +18,9 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | bankLimits | Enter a starting bank from one second to {max} minutes. | A kezdő időkeret egy másodperc és {max} perc közötti lehet. |
 | playersLabel | Players | Játékos |
 | create | Create a room | Szoba létrehozása |
-| hostMode | Host mode | Házigazda szerepe |
-| hostPlay | Play and host | Játékos és házigazda |
 | hostObserver | Host as observer | Házigazda megfigyelőként |
 | hostingObserver | Hosting as observer | Megfigyelő házigazda vagy |
+| defaultHostName | Host | Házigazda |
 | join | Join a room | Csatlakozás |
 | name | Display name | Megjelenített név |
 | nameHint | Your name | A neved |
@@ -63,6 +62,9 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | pairingHint | Open /tv on the TV and enter the room code and this pairing code. | Nyisd meg a /tv oldalt a tévén, majd írd be a szobakódot és ezt a párosítási kódot. |
 | pairingExpired | The pairing code is valid for ten minutes. | A párosítási kód tíz percig érvényes. |
 | addBot | Add bot | Bot hozzáadása |
+| botActions | Bot controls | Botok kezelése |
+| removeBot | Remove | Eltávolítás |
+| removeNamedBot | Remove {name} | {name} eltávolítása |
 | botName | Bot {number} | {number}. bot |
 | agents | Allow agent players | MI-ügynökök engedélyezése |
 | agent | Agent | MI-ügynök |

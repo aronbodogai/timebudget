@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { z } from 'zod';
 import { applyAction, createGame, GAME_LIMIT, LOBBY_LIMIT, nextDeadline, rules, type Action, type Game } from '../shared/game';
 import { project, type RoomView, type Viewer } from '../shared/projection';
-import { clientMessage, type browserCreateInput, type ErrorCode, type Intent, type joinInput, type RoundSpending, type ServerMessage } from '../shared/protocol';
+import { clientMessage, type createInput, type ErrorCode, type Intent, type joinInput, type RoundSpending, type ServerMessage } from '../shared/protocol';
 import type { Env } from './env';
 import { fingerprint, makeToken } from './identity';
 
@@ -25,6 +25,8 @@ interface RoomRecord {
   credentials: Credential[];
   expires: number;
   pairing: { code: string; expires: number } | null;
+  hostName?: string;
+  lastPlayerNumber: number;
   roundSpending?: RoundSpending[];
 }
 
@@ -52,7 +54,11 @@ export class Room extends DurableObject<Env> {
 
   private load(): RoomRecord | null {
     const row = this.sql.exec<{ data: string }>('SELECT data FROM snapshot WHERE id = 1').toArray()[0];
-    return row ? JSON.parse(row.data) as RoomRecord : null;
+    if (!row) return null;
+    const record = JSON.parse(row.data) as RoomRecord;
+    record.lastPlayerNumber ??= Math.max(Number(record.game.host.slice(1)) || 0,
+      ...record.game.players.map(({ id }) => Number(id.slice(1)) || 0));
+    return record;
   }
 
   private persist(record: RoomRecord, action?: Action) {
@@ -67,25 +73,28 @@ export class Room extends DurableObject<Env> {
     console.log(JSON.stringify({ event, code: room.code, round: room.game.round?.number ?? 0, ...(error ? { error } : {}) }));
   }
 
-  async initialize(code: string, owner: string, data: z.infer<typeof browserCreateInput>, principal: string | null): Promise<Reply<{ code: string; token: string }>> {
+  private nextPlayerId(record: RoomRecord) {
+    record.lastPlayerNumber++;
+    return `s${record.lastPlayerNumber}`;
+  }
+
+  async initialize(code: string, owner: string, data: z.infer<typeof createInput>, principal: string | null): Promise<Reply<{ code: string; token: string }>> {
     const secret = makeToken();
     const hash = await fingerprint(secret);
     if (this.load()) return reject('conflict');
-    const role = data.role ?? 'player';
-    const id = role === 'spectator' ? 'host' : 's1';
+    const id = 's1';
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     const at = Date.now();
     const timing = this.env.LOCAL_DEV === '1' && this.env.TEST_TIMING === '1'
       ? { ...rules, bankMs: 5_000, entryMs: 1_200, resultMs: 250, revealMs: 100 }
       : rules;
     const game = createGame(seed, id, data.language, data.agentsAllowed, timing);
-    const action: Action | undefined = data.role === 'spectator' ? undefined
-      : { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at };
+    const action: Action = { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at };
     const record: RoomRecord = {
-      code, owner, game: action ? applyAction(game, action).game : game,
+      code, owner, game: applyAction(game, action).game,
       initial: { seed, host: id, language: game.language, agentsAllowed: game.agentsAllowed, rules: game.rules },
-      credentials: [{ hash, role, seat: id, principal, lastSeq: 0 }],
-      expires: at + LOBBY_LIMIT, pairing: null,
+      credentials: [{ hash, role: 'player', seat: id, principal, lastSeq: 0 }],
+      expires: at + LOBBY_LIMIT, pairing: null, lastPlayerNumber: 1,
     };
     this.persist(record, action);
     this.log(record, 'create');
@@ -101,7 +110,7 @@ export class Room extends DurableObject<Env> {
     if (data.role === 'tv' && (!record.pairing || record.pairing.code !== data.pairing || at >= record.pairing.expires)) return reject('pair_invalid');
     const viewerCount = record.credentials.filter((credential) => credential.role === data.role && credential.seat !== record.game.host).length;
     if ((data.role === 'tv' && viewerCount >= TV_LIMIT) || (data.role === 'spectator' && viewerCount >= 8)) return reject('viewer_full');
-    const id = data.role === 'player' ? `s${record.game.players.length + 1}` : `${data.role}${viewerCount + 1}`;
+    const id = data.role === 'player' ? this.nextPlayerId(record) : `${data.role}${viewerCount + 1}`;
     const action: Action | undefined = data.role === 'player'
       ? { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at }
       : undefined;
@@ -218,15 +227,37 @@ export class Room extends DurableObject<Env> {
       this.persist(record);
       return { ok: true, data: { pairing } };
     }
-    const action: Action = message.type === 'add_bot'
-      ? { type: 'join', kind: 'bot', id: `s${record.game.players.length + 1}`, name: message.name, at }
-      : isBid ? { type: message.type, id: actor.seat, round: message.round, at }
-        : message.type === 'setup' ? {
-          type: 'setup', language: message.language, agentsAllowed: message.agentsAllowed, rounds: message.rounds, bankMs: message.bankMs, at,
-        }
-          : { type: 'start', at };
+    let action: Action;
+    switch (message.type) {
+      case 'add_bot':
+        action = { type: 'join', kind: 'bot', id: this.nextPlayerId(record), name: message.name, at };
+        break;
+      case 'remove_bot':
+        action = { type: 'remove_bot', id: message.id, at };
+        break;
+      case 'host_mode': {
+        if (actor.principal !== null) return reject('forbidden');
+        const name = record.hostName ?? record.game.players.find(({ id }) => id === actor.seat)?.name ?? message.name;
+        action = { type: 'host_mode', mode: message.mode, name, at };
+        break;
+      }
+      case 'press':
+      case 'release':
+        action = { type: message.type, id: actor.seat, round: message.round, at };
+        break;
+      case 'setup':
+        action = { type: 'setup', language: message.language, agentsAllowed: message.agentsAllowed, rounds: message.rounds, bankMs: message.bankMs, at };
+        break;
+      case 'start':
+        action = { type: 'start', at };
+        break;
+    }
     const result = applyAction(record.game, action);
     if (result.error) return reject(result.error);
+    if (action.type === 'host_mode') {
+      actor.role = action.mode;
+      record.hostName = action.name;
+    }
     actor.lastSeq = message.seq;
     delete actor.lastPairing;
     this.saveGame(record, result.game, action);
@@ -328,7 +359,9 @@ export class Room extends DurableObject<Env> {
     if (record.game.status !== 'finished') return reject('export_unavailable');
     const actions = this.sql.exec<{ data: string }>('SELECT data FROM events ORDER BY id').toArray().map(({ data }) => {
       const action = JSON.parse(data) as Action;
-      return action.type === 'join' ? { ...action, name: action.id } : action;
+      if (action.type === 'join') return { ...action, name: action.id };
+      if (action.type === 'host_mode') return { ...action, name: record.game.host };
+      return action;
     });
     return { ok: true as const, data: { initial: record.initial, actions } };
   }
