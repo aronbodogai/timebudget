@@ -9,7 +9,7 @@ const cache = resolve(root, '.wrangler');
 const output = resolve(root, 'src/client/rules-video');
 const ffmpeg = process.argv[2] ? resolve(process.argv[2]) : 'ffmpeg';
 const languages = ['en', 'hu'];
-const marks = ['◷', '10:00', '19', '↓', '05', '09:58', '■', '◆', '♜', '≋'];
+const marks = ['◷', '10:00', '19', '●', '0:05', '09:58', '■', '◆', '↓', '='];
 
 await mkdir(cache, { recursive: true });
 const work = await mkdtemp(join(cache, 'rules-video-'));
