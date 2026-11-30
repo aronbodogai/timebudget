@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GAME_LIMIT, LOBBY_LIMIT } from '../shared/game';
-import { createInput, joinInput, type ErrorCode } from '../shared/protocol';
+import { browserCreateInput, joinInput, type ErrorCode } from '../shared/protocol';
 import type { Env } from './env';
 import { makeCode } from './identity';
 
@@ -42,7 +42,7 @@ export function respond(result: { ok: true; data: unknown } | { ok: false; code:
   return json(result, result.ok ? 200 : statuses[result.code] ?? 400);
 }
 
-export async function createRoom(env: Env, owner: string, input: z.infer<typeof createInput>, principal: string | null) {
+export async function createRoom(env: Env, owner: string, input: z.infer<typeof browserCreateInput>, principal: string | null) {
   const directory = env.DIRECTORY.getByName(owner);
   if (!await directory.consume('create')) return { ok: false as const, code: 'rate_limit' as const };
   for (let attempt = 0; attempt < 4; attempt++) {

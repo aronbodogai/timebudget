@@ -18,6 +18,10 @@ Hungarian strings are pending native-speaker review. Each Hungarian rules captio
 | bankLimits | Enter a starting bank from one second to {max} minutes. | A kezdő időkeret egy másodperc és {max} perc közötti lehet. |
 | playersLabel | Players | Játékos |
 | create | Create a room | Szoba létrehozása |
+| hostMode | Host mode | Házigazda szerepe |
+| hostPlay | Play and host | Játékos és házigazda |
+| hostObserver | Host as observer | Házigazda megfigyelőként |
+| hostingObserver | Hosting as observer | Megfigyelő házigazda vagy |
 | join | Join a room | Csatlakozás |
 | name | Display name | Megjelenített név |
 | nameHint | Your name | A neved |

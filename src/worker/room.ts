@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { z } from 'zod';
 import { applyAction, createGame, GAME_LIMIT, LOBBY_LIMIT, nextDeadline, rules, type Action, type Game } from '../shared/game';
 import { project, type RoomView, type Viewer } from '../shared/projection';
-import { clientMessage, type createInput, type ErrorCode, type Intent, type joinInput, type RoundSpending, type ServerMessage } from '../shared/protocol';
+import { clientMessage, type browserCreateInput, type ErrorCode, type Intent, type joinInput, type RoundSpending, type ServerMessage } from '../shared/protocol';
 import type { Env } from './env';
 import { fingerprint, makeToken } from './identity';
 
@@ -67,22 +67,24 @@ export class Room extends DurableObject<Env> {
     console.log(JSON.stringify({ event, code: room.code, round: room.game.round?.number ?? 0, ...(error ? { error } : {}) }));
   }
 
-  async initialize(code: string, owner: string, data: z.infer<typeof createInput>, principal: string | null): Promise<Reply<{ code: string; token: string }>> {
+  async initialize(code: string, owner: string, data: z.infer<typeof browserCreateInput>, principal: string | null): Promise<Reply<{ code: string; token: string }>> {
     const secret = makeToken();
     const hash = await fingerprint(secret);
     if (this.load()) return reject('conflict');
-    const id = 's1';
+    const role = data.role ?? 'player';
+    const id = role === 'spectator' ? 'host' : 's1';
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     const at = Date.now();
     const timing = this.env.LOCAL_DEV === '1' && this.env.TEST_TIMING === '1'
       ? { ...rules, bankMs: 5_000, entryMs: 1_200, resultMs: 250, revealMs: 100 }
       : rules;
     const game = createGame(seed, id, data.language, data.agentsAllowed, timing);
-    const action: Action = { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at };
+    const action: Action | undefined = data.role === 'spectator' ? undefined
+      : { type: 'join', id, name: data.name, kind: principal ? 'agent' : 'human', at };
     const record: RoomRecord = {
-      code, owner, game: applyAction(game, action).game,
+      code, owner, game: action ? applyAction(game, action).game : game,
       initial: { seed, host: id, language: game.language, agentsAllowed: game.agentsAllowed, rules: game.rules },
-      credentials: [{ hash, role: 'player', seat: id, principal, lastSeq: 0 }],
+      credentials: [{ hash, role, seat: id, principal, lastSeq: 0 }],
       expires: at + LOBBY_LIMIT, pairing: null,
     };
     this.persist(record, action);
@@ -97,7 +99,7 @@ export class Room extends DurableObject<Env> {
     const at = Date.now();
     if (!record || at >= record.expires) return reject('not_found');
     if (data.role === 'tv' && (!record.pairing || record.pairing.code !== data.pairing || at >= record.pairing.expires)) return reject('pair_invalid');
-    const viewerCount = record.credentials.filter((credential) => credential.role === data.role).length;
+    const viewerCount = record.credentials.filter((credential) => credential.role === data.role && credential.seat !== record.game.host).length;
     if ((data.role === 'tv' && viewerCount >= TV_LIMIT) || (data.role === 'spectator' && viewerCount >= 8)) return reject('viewer_full');
     const id = data.role === 'player' ? `s${record.game.players.length + 1}` : `${data.role}${viewerCount + 1}`;
     const action: Action | undefined = data.role === 'player'
@@ -204,9 +206,8 @@ export class Room extends DurableObject<Env> {
     if (message.seq <= actor.lastSeq) {
       return { ok: true, data: message.seq === actor.lastSeq && actor.lastPairing ? { pairing: actor.lastPairing } : {} };
     }
-    if (actor.role !== 'player') return reject('forbidden');
     const isBid = message.type === 'press' || message.type === 'release';
-    if (!isBid && actor.seat !== record.game.host) return reject('forbidden');
+    if (isBid ? actor.role !== 'player' : actor.seat !== record.game.host) return reject('forbidden');
     this.tick(record, at);
     if (message.type === 'pair_tv') {
       const number = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;

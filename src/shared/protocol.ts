@@ -7,6 +7,10 @@ export const token = z.string().regex(/^[a-f0-9]{32}$/);
 export const displayName = z.string().trim().min(1).max(24).regex(/^[^\p{Cc}\p{Cf}]+$/u);
 export const language = z.enum(languages);
 export const createInput = z.strictObject({ name: displayName, language, agentsAllowed: z.boolean() });
+export const browserCreateInput = z.union([
+  createInput.extend({ role: z.literal('player').optional() }),
+  createInput.omit({ name: true }).extend({ role: z.literal('spectator') }),
+]);
 export const joinInput = z.strictObject({
   name: displayName,
   role: z.enum(['player', 'spectator', 'tv']),
